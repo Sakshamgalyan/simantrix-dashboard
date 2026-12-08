@@ -5,7 +5,9 @@ import type {
   UpdateRoomPayload,
   OrgOfficeConfig,
   UpdateOrgOfficePayload,
-} from "../types/api";
+  OfficeWorldState,
+  OfficeZoneItem,
+} from "@/features/spaces/types/api";
 
 export const spacesApi = dashboardApi.injectEndpoints({
   endpoints: (build) => ({
@@ -50,12 +52,68 @@ export const spacesApi = dashboardApi.injectEndpoints({
       invalidatesTags: ["OrgRooms"],
     }),
 
-    deleteOrgRoom: build.mutation<{ success: boolean; message: string }, string>({
+    deleteOrgRoom: build.mutation<
+      { success: boolean; message: string },
+      string
+    >({
       query: (roomId) => ({
         url: `/organizations/current/rooms/${encodeURIComponent(roomId)}`,
         method: "DELETE",
       }),
       invalidatesTags: ["OrgRooms", "Analytics"],
+    }),
+
+    getOrgOfficeWorld: build.query<OfficeWorldState, void>({
+      query: () => "/organizations/current/office/world",
+      providesTags: ["OrgRooms"],
+    }),
+
+    listOrgZones: build.query<OfficeZoneItem[], void>({
+      query: () => "/organizations/current/zones",
+      transformResponse: (res: OfficeZoneItem[] | null) => res || [],
+      providesTags: ["OrgRooms"],
+    }),
+
+    createOrgZone: build.mutation<
+      OfficeZoneItem,
+      {
+        name: string;
+        zoneType?: string;
+        capacity?: number;
+        isRestricted?: boolean;
+      }
+    >({
+      query: (body) => ({
+        url: "/organizations/current/zones",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["OrgRooms"],
+    }),
+
+    deleteOrgZone: build.mutation<unknown, string>({
+      query: (zoneId) => ({
+        url: `/organizations/current/zones/${encodeURIComponent(zoneId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["OrgRooms"],
+    }),
+
+    publishWorld: build.mutation<unknown, { notes?: string }>({
+      query: (body) => ({
+        url: "/organizations/current/office/publish",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["OrgRooms"],
+    }),
+
+    discardWorldDraft: build.mutation<unknown, void>({
+      query: () => ({
+        url: "/organizations/current/office/discard",
+        method: "POST",
+      }),
+      invalidatesTags: ["OrgRooms"],
     }),
   }),
 });
@@ -67,4 +125,10 @@ export const {
   useCreateOrgRoomMutation,
   useUpdateOrgRoomMutation,
   useDeleteOrgRoomMutation,
+  useGetOrgOfficeWorldQuery,
+  useListOrgZonesQuery,
+  useCreateOrgZoneMutation,
+  useDeleteOrgZoneMutation,
+  usePublishWorldMutation,
+  useDiscardWorldDraftMutation,
 } = spacesApi;

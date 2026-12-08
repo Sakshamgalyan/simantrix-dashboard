@@ -4,7 +4,6 @@ import React from "react";
 import { Button, Card, Chip, Typography } from "@galyan/ui";
 import {
   Bell,
-  CheckCircle2,
   ShieldAlert,
   Cpu,
   CheckCheck,
@@ -141,7 +140,9 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
             <Button
               variant="ghost"
               size="xs"
-              leftIcon={<CheckCheck className="size-3.5 text-[var(--gy-primary)]" />}
+              leftIcon={
+                <CheckCheck className="size-3.5 text-[var(--gy-primary)]" />
+              }
               onClick={() => onMarkRead(item.id)}
               className="rounded-lg text-xs hover:bg-[var(--gy-primary)]/10"
               aria-label="Mark as read"

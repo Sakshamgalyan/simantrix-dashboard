@@ -9,11 +9,13 @@ import {
   EmptyState,
   Input,
   Skeleton,
+  Tabs,
   useToast,
 } from "@galyan/ui";
-import { Search, Server } from "lucide-react";
+import { Layers, Radio, Search, Server } from "lucide-react";
 import { useEcosystem } from "@/features/ecosystem/context";
 import {
+  setActiveTabAction,
   setIsPingingAction,
   setPingResultAction,
   setSearchQueryAction,
@@ -24,16 +26,37 @@ import { EcosystemHeader } from "@/features/ecosystem/components/ecosystem-heade
 import { EcosystemKPIs } from "@/features/ecosystem/components/ecosystem-kpis";
 import { ServiceCard } from "@/features/ecosystem/components/service-card";
 import { QuickPingPanel } from "@/features/ecosystem/components/quick-ping-panel";
-import type { EcosystemService, ServiceFilter } from "@/features/ecosystem/types";
+import type {
+  EcosystemService,
+  InfraHubTab,
+  ServiceFilter,
+} from "@/features/ecosystem/types";
 
 const ServiceDetailModal = dynamic(
-  () => import("@/features/ecosystem/components/service-detail-modal").then((m) => m.ServiceDetailModal),
+  () =>
+    import("@/features/ecosystem/components/service-detail-modal").then(
+      (m) => m.ServiceDetailModal,
+    ),
   { ssr: false },
+);
+
+const RealtimeMonitorPanel = dynamic(
+  () =>
+    import("@/features/realtime-monitor/page").then(
+      (m) => m.RealtimeMonitorPage,
+    ),
+  { ssr: false, loading: () => <Skeleton height="340px" /> },
+);
+
+const QueuesMonitorPanel = dynamic(
+  () => import("@/features/queues/page").then((m) => m.QueuesPage),
+  { ssr: false, loading: () => <Skeleton height="340px" /> },
 );
 
 export const EcosystemContent = () => {
   const { state, dispatch } = useEcosystem();
   const {
+    activeTab,
     searchQuery,
     statusFilter,
     isAutoRefresh,
@@ -45,7 +68,6 @@ export const EcosystemContent = () => {
   const {
     data: services = [],
     isLoading,
-    isFetching,
     error,
     refetch,
   } = useGetEcosystemStatusQuery(undefined, {
@@ -60,7 +82,11 @@ export const EcosystemContent = () => {
         if (service.url && service.url.startsWith("http")) {
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 2000);
-          await fetch(service.url, { method: "HEAD", signal: controller.signal, mode: "no-cors" });
+          await fetch(service.url, {
+            method: "HEAD",
+            signal: controller.signal,
+            mode: "no-cors",
+          });
           clearTimeout(timeout);
         }
         const latencyMs = Math.max(1, Date.now() - start);
@@ -96,7 +122,8 @@ export const EcosystemContent = () => {
       await refetch();
       toast({
         title: "Ecosystem Mesh Probed",
-        description: "All microservice health metrics and round-trip latencies updated.",
+        description:
+          "All microservice health metrics and round-trip latencies updated.",
         variant: "success",
       });
     } catch {
@@ -114,7 +141,8 @@ export const EcosystemContent = () => {
     return services.filter((service) => {
       // Status filter
       if (statusFilter === "ONLINE") {
-        if (!["HEALTHY", "ONLINE", "READY"].includes(service.status)) return false;
+        if (!["HEALTHY", "ONLINE", "READY"].includes(service.status))
+          return false;
       } else if (statusFilter === "DEGRADED") {
         if (service.status !== "DEGRADED") return false;
       } else if (statusFilter === "OFFLINE") {
@@ -146,84 +174,114 @@ export const EcosystemContent = () => {
 
   return (
     <div className="space-y-4">
-      {/* Page Header */}
-      <EcosystemHeader
-        onRunPings={handleRunAllPings}
-      />
+      <EcosystemHeader onRunPings={handleRunAllPings} />
 
-      {/* Error banner */}
-      {error && (
-        <Banner
-          variant="danger"
-          title="Telemetry Feed Disconnected"
-          description="Failed to retrieve live health data from simantrix-backend. Please verify that the backend is running on port 5000."
+      <div className="w-full sm:w-fit">
+        <Tabs
+          items={[
+            {
+              id: "mesh",
+              label: "Ecosystem Mesh",
+              icon: <Server className="size-3.5" />,
+            },
+            {
+              id: "realtime",
+              label: "Realtime Gateway",
+              icon: <Radio className="size-3.5" />,
+            },
+            {
+              id: "queues",
+              label: "Background Queues",
+              icon: <Layers className="size-3.5" />,
+            },
+          ]}
+          activeTab={activeTab}
+          onTabChange={(id) => dispatch(setActiveTabAction(id as InfraHubTab))}
+          variant="card"
+          size="sm"
         />
-      )}
-
-      {/* KPI Cards */}
-      <EcosystemKPIs services={services} isLoading={isLoading} />
-
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[var(--gy-text-subtle)] pointer-events-none" />
-          <Input
-            placeholder="Search service, port, or runtime..."
-            value={searchQuery}
-            onChange={(e) => dispatch(setSearchQueryAction(e.target.value))}
-            className="pl-9"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          {filterOptions.map((opt) => (
-            <Chip
-              key={opt.value}
-              variant={statusFilter === opt.value ? "primary" : "outline"}
-              size="sm"
-              clickable
-              onClick={() => dispatch(setStatusFilterAction(opt.value))}
-              className="text-xs shrink-0 cursor-pointer"
-            >
-              {opt.label}
-            </Chip>
-          ))}
-        </div>
       </div>
 
-      {/* Services Grid */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-48 w-full rounded-xl bg-[var(--gy-bg-elevated)]" />
-          ))}
-        </div>
-      ) : filteredServices.length === 0 ? (
-        <Card variant="glass" radius="lg" className="p-8 text-center">
-          <EmptyState
-            icon={<Server className="size-8 text-[var(--gy-text-subtle)] mx-auto" />}
-            title="No Services Match Query"
-            description="Adjust your search query or status filter to see registered microservices."
-          />
-        </Card>
+      {activeTab === "realtime" ? (
+        <RealtimeMonitorPanel embedded />
+      ) : activeTab === "queues" ? (
+        <QueuesMonitorPanel embedded />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredServices.map((service) => (
-            <ServiceCard
-              key={service.id}
-              service={service}
-              onPingSingle={handlePingSingle}
-              isPinging={isPinging}
+        <>
+          {error && (
+            <Banner
+              variant="danger"
+              title="Telemetry Feed Disconnected"
+              description="Failed to retrieve live health data from simantrix-backend. Please verify that the backend is running on port 5001."
             />
-          ))}
-        </div>
+          )}
+
+          <EcosystemKPIs services={services} isLoading={isLoading} />
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[var(--gy-text-subtle)] pointer-events-none" />
+              <Input
+                placeholder="Search service, port, or runtime..."
+                value={searchQuery}
+                onChange={(e) => dispatch(setSearchQueryAction(e.target.value))}
+                className="pl-9"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              {filterOptions.map((opt) => (
+                <Chip
+                  key={opt.value}
+                  variant={statusFilter === opt.value ? "primary" : "outline"}
+                  size="sm"
+                  clickable
+                  onClick={() => dispatch(setStatusFilterAction(opt.value))}
+                  className="text-xs shrink-0 cursor-pointer"
+                >
+                  {opt.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton
+                  key={i}
+                  className="h-48 w-full rounded-xl bg-[var(--gy-bg-elevated)]"
+                />
+              ))}
+            </div>
+          ) : filteredServices.length === 0 ? (
+            <Card variant="glass" radius="lg" className="p-8 text-center">
+              <EmptyState
+                icon={
+                  <Server className="size-8 text-[var(--gy-text-subtle)] mx-auto" />
+                }
+                title="No Services Match Query"
+                description="Adjust your search query or status filter to see registered microservices."
+              />
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredServices.map((service) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  onPingSingle={handlePingSingle}
+                  isPinging={isPinging}
+                />
+              ))}
+            </div>
+          )}
+
+          <QuickPingPanel services={services} />
+
+          <ServiceDetailModal />
+        </>
       )}
-
-      {/* Inter-Service Matrix Panel */}
-      <QuickPingPanel services={services} />
-
-      {/* Detail Inspector Modal */}
-      <ServiceDetailModal />
     </div>
   );
-}
+};

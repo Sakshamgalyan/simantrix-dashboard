@@ -2,7 +2,6 @@
 
 import React, {
   createContext,
-  useContext,
   useReducer,
   useCallback,
   useEffect,
@@ -10,7 +9,10 @@ import React, {
   useRef,
 } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, type LoginPortal } from "@/features/auth/context/auth-context";
+import {
+  useAuth,
+  type LoginPortal,
+} from "@/features/auth/context/auth-context";
 import { getHomePath } from "@/utils/home-path";
 import type { AuthMode } from "@/features/auth/types/state";
 import type { AuthPageContextType } from "@/features/auth/types/context";
@@ -164,7 +166,8 @@ export const AuthPageProvider = ({
       }
 
       const payload = { ...values, tempToken: state.tempToken };
-      retrySignInRef.current = () => verify2FAApi(payload, dispatch, enterDashboard);
+      retrySignInRef.current = () =>
+        verify2FAApi(payload, dispatch, enterDashboard);
       return retrySignInRef.current();
     },
     [state.tempToken, enterDashboard],
@@ -175,14 +178,19 @@ export const AuthPageProvider = ({
       const conflict = state.sessionConflict;
       if (!conflict) return;
 
-      dispatch(actions.patchSessionConflict({ revokingId: sessionId, error: null }));
+      dispatch(
+        actions.patchSessionConflict({ revokingId: sessionId, error: null }),
+      );
       try {
         await revokeBlockingSessionApi(sessionId, conflict.challengeToken);
       } catch (err) {
         dispatch(
           actions.patchSessionConflict({
             revokingId: null,
-            error: getApiErrorMessage(err, "Could not sign out that device. Please try again."),
+            error: getApiErrorMessage(
+              err,
+              "Could not sign out that device. Please try again.",
+            ),
           }),
         );
         return;
@@ -190,7 +198,12 @@ export const AuthPageProvider = ({
 
       const remaining = conflict.sessions.filter((s) => s.id !== sessionId);
       if (remaining.length > 0) {
-        dispatch(actions.patchSessionConflict({ sessions: remaining, revokingId: null }));
+        dispatch(
+          actions.patchSessionConflict({
+            sessions: remaining,
+            revokingId: null,
+          }),
+        );
         return;
       }
 
@@ -206,14 +219,19 @@ export const AuthPageProvider = ({
 
   const handleSelectPortal = useCallback(
     async (portal: LoginPortal): Promise<void> => {
-      dispatch(actions.patchPortalSelection({ submitting: portal, error: null }));
+      dispatch(
+        actions.patchPortalSelection({ submitting: portal, error: null }),
+      );
       try {
         await setLoginPortalApi(portal);
       } catch (err) {
         dispatch(
           actions.patchPortalSelection({
             submitting: null,
-            error: getApiErrorMessage(err, "Could not open that console. Please try again."),
+            error: getApiErrorMessage(
+              err,
+              "Could not open that console. Please try again.",
+            ),
           }),
         );
         return;
@@ -230,12 +248,9 @@ export const AuthPageProvider = ({
     dispatch(actions.resetToLogin());
   }, []);
 
-  const fetch2FASecret = useCallback(
-    async (email?: string): Promise<void> => {
-      await generate2FASecretApi(email || "admin@organization.com", dispatch);
-    },
-    [],
-  );
+  const fetch2FASecret = useCallback(async (email?: string): Promise<void> => {
+    await generate2FASecretApi(email || "admin@organization.com", dispatch);
+  }, []);
 
   const handleToggle2FA = useCallback(
     async (enable: boolean, currentEmail?: string): Promise<void> => {
@@ -343,7 +358,6 @@ export const AuthPageProvider = ({
     </AuthPageContext.Provider>
   );
 };
-
 
 export * from "@/features/auth/context/reducer";
 export * from "@/features/auth/context/action";

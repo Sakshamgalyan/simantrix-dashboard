@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { Banner, Button, Card, Chip, Typography, useToast } from "@galyan/ui";
-import { Lock, RotateCw, ShieldCheck } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { useAuth } from "@/features/auth";
 import { queryErrorMessage } from "@/store";
 import type { OrgSecuritySettings } from "@/types/dashboard";
@@ -110,7 +110,9 @@ export const SecurityContent = () => {
         dispatch(setQrCode(res.qrCodeDataUrl ?? null));
       }
     } catch {
-      dispatch(setError("Failed to initialize two-factor authenticator setup."));
+      dispatch(
+        setError("Failed to initialize two-factor authenticator setup."),
+      );
     } finally {
       dispatch(setTotpLoading(false));
     }
@@ -132,7 +134,10 @@ export const SecurityContent = () => {
         await refreshSession();
       }
     } catch (err) {
-      const msg = queryErrorMessage(err, "Invalid code. Authenticator check failed.");
+      const msg = queryErrorMessage(
+        err,
+        "Invalid code. Authenticator check failed.",
+      );
       dispatch(setError(msg));
     } finally {
       dispatch(setTotpLoading(false));
@@ -150,7 +155,10 @@ export const SecurityContent = () => {
       await refreshSession();
       toast.success("Two-factor authentication has been disabled.");
     } catch (err) {
-      const msg = queryErrorMessage(err, "Failed to disable 2FA. Verify password.");
+      const msg = queryErrorMessage(
+        err,
+        "Failed to disable 2FA. Verify password.",
+      );
       dispatch(setError(msg));
     } finally {
       dispatch(setDisableLoading(false));
@@ -225,7 +233,10 @@ export const SecurityContent = () => {
               <Chip variant="soft" size="sm">
                 Security &amp; Compliance
               </Chip>
-              <Chip variant={twoFactorEnabled ? "success" : "warning"} size="sm">
+              <Chip
+                variant={twoFactorEnabled ? "success" : "warning"}
+                size="sm"
+              >
                 2FA: {twoFactorEnabled ? "Active" : "Disabled"}
               </Chip>
               <Chip variant="neutral" size="sm">
@@ -245,7 +256,8 @@ export const SecurityContent = () => {
               textColor="var(--gy-text-secondary)"
               className="max-w-2xl text-xs sm:text-sm leading-relaxed"
             >
-              Configure tenant-wide access rules, enforce mandatory two-factor authenticator app logins, and manage allowed email domains.
+              Configure tenant-wide access rules, enforce mandatory two-factor
+              authenticator app logins, and manage allowed email domains.
             </Typography>
           </div>
 
@@ -253,7 +265,11 @@ export const SecurityContent = () => {
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<RotateCw className={`size-3.5 ${securityQuery.isFetching ? "animate-spin" : ""}`} />}
+              leftIcon={
+                <RotateCw
+                  className={`size-3.5 ${securityQuery.isFetching ? "animate-spin" : ""}`}
+                />
+              }
               disabled={securityQuery.isFetching}
               onClick={() => void securityQuery.refetch()}
               className="flex-1 sm:flex-initial"
@@ -287,7 +303,9 @@ export const SecurityContent = () => {
         loading={loading}
         savingSettings={savingSettings}
         canEdit={canEdit}
-        onFieldChange={(field, value) => dispatch(updatePolicyField(field, value))}
+        onFieldChange={(field, value) =>
+          dispatch(updatePolicyField(field, value))
+        }
         onAddDomain={handleAddDomain}
         onRemoveDomain={handleRemoveDomain}
         onSubmit={handleSavePolicies}

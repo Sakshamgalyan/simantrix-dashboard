@@ -1,7 +1,31 @@
 import type { PaginationMeta } from "@/features/common/pagination";
 import type { CurrentUserSession } from "@/features/auth";
 import type { OrgRole } from "@/types/dashboard";
-import type { TeamMemberRecord } from "@/features/users/types/api";
+import type {
+  OrgCustomRoleRecord,
+  TeamMemberRecord,
+} from "@/features/users/types/api";
+
+export type UsersHubTab = "members" | "invitations" | "departments" | "roles";
+
+export interface CustomRoleFormState {
+  isOpen: boolean;
+  editing: OrgCustomRoleRecord | null;
+  name: string;
+  description: string;
+  slotNumber: number;
+  permissions: string[];
+  isDefault: boolean;
+  isSaving: boolean;
+  error: string | null;
+}
+
+export interface InvitationsFilterState {
+  search: string;
+  status: string;
+  page: number;
+  revokingId: string | null;
+}
 
 export interface InviteDialogState {
   isOpen: boolean;
@@ -22,6 +46,7 @@ export interface InviteDialogState {
 export interface MemberSettingsDialogState {
   member: TeamMemberRecord | null;
   role: OrgRole;
+  customRoleId: string;
   status: string;
   isSaving: boolean;
   error: string | null;
@@ -34,6 +59,7 @@ export interface RemoveDialogState {
 
 /** Local UI state handled by reducer. */
 export interface UsersUiState {
+  activeTab: UsersHubTab;
   search: string;
   appliedSearch: string;
   roleFilter: string;
@@ -44,6 +70,8 @@ export interface UsersUiState {
   inviteDialog: InviteDialogState;
   settingsDialog: MemberSettingsDialogState;
   removeDialog: RemoveDialogState | null;
+  invitations: InvitationsFilterState;
+  customRoleDialog: CustomRoleFormState;
 }
 
 /** Composite state consumed by components. */
@@ -63,4 +91,5 @@ export interface UsersState extends UsersUiState {
   onlineUserIds: string[];
   currentUser: CurrentUserSession | null;
   canManageTeam: boolean;
+  customRoles: OrgCustomRoleRecord[];
 }

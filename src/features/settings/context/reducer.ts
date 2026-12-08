@@ -24,6 +24,7 @@ export const initialSettingsState: SettingsState = {
     defaultRole: "MEMBER",
     allowMemberInvites: false,
     retentionDays: 365,
+    workingDays: [1, 2, 3, 4, 5],
   },
   savingProfile: false,
   savingSettings: false,
@@ -32,7 +33,10 @@ export const initialSettingsState: SettingsState = {
   deactivating: false,
 };
 
-export function settingsReducer(state: SettingsState, action: SettingsAction): SettingsState {
+export function settingsReducer(
+  state: SettingsState,
+  action: SettingsAction,
+): SettingsState {
   switch (action.type) {
     case "SET_PROFILE_FORM":
       return {

@@ -1,17 +1,19 @@
-export type OrgRole = 'OWNER' | 'ADMIN' | 'MANAGER' | 'MEMBER' | 'VIEWER';
+export type OrgRole =
+  "OWNER" | "ADMIN" | "MANAGER" | "HR" | "MEMBER" | "VIEWER";
 
-export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING_VERIFICATION';
+export type UserStatus =
+  "ACTIVE" | "INACTIVE" | "SUSPENDED" | "PENDING_VERIFICATION";
 
 export type OrgStatus =
-  | 'PENDING'
-  | 'ACTIVE'
-  | 'TRIAL'
-  | 'TRIALING'
-  | 'SUSPENDED'
-  | 'CANCELLED'
-  | 'DELETED';
+  | "PENDING"
+  | "ACTIVE"
+  | "TRIAL"
+  | "TRIALING"
+  | "SUSPENDED"
+  | "CANCELLED"
+  | "DELETED";
 
-export type OrgPlanTier = 'FREE' | 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
+export type OrgPlanTier = "FREE" | "STARTER" | "PROFESSIONAL" | "ENTERPRISE";
 
 export interface Organization {
   id: string;
@@ -33,7 +35,7 @@ export interface Organization {
   logoUrl?: string;
   status: OrgStatus;
   planTier: OrgPlanTier;
-  billingCycle: 'MONTHLY' | 'YEARLY' | 'ANNUAL';
+  billingCycle: "MONTHLY" | "YEARLY" | "ANNUAL";
   maxWorkspaces?: number;
   maxMembers?: number;
   termsAcceptedAt?: string;
@@ -68,7 +70,7 @@ export interface OrganizationInvitation {
   email: string;
   role: OrgRole;
   department?: string;
-  status: 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+  status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
   expiresAt: string;
   token?: string;
   inviteUrl?: string;
@@ -90,6 +92,7 @@ export interface OrganizationSettings {
   defaultRole?: string;
   allowMemberInvites?: boolean;
   retentionDays?: number;
+  workingDays?: number[];
   accentColor?: string;
   allowGuestAccess?: boolean;
   notifyOnNewMember?: boolean;
@@ -144,7 +147,7 @@ export interface Invoice {
   invoiceNumber?: string;
   amount: number;
   currency: string;
-  status: 'PAID' | 'PENDING' | 'FAILED' | 'VOID' | string;
+  status: "PAID" | "PENDING" | "FAILED" | "VOID" | string;
   date?: string;
   createdAt: string;
   paymentMethod?: string;

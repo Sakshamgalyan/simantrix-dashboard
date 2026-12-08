@@ -2,40 +2,40 @@
 
 import React, { useMemo } from "react";
 import {
-  Card,
-  CardHeader,
-  CardBody,
-  Table,
-  type Column,
-  Chip,
-  Button,
-  Input,
-  Typography,
   Avatar,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Chip,
   Dropdown,
+  Input,
+  Table,
+  Typography,
+  type Column,
 } from "@galyan/ui";
 import {
-  Search,
-  Plus,
-  Filter,
-  Users,
-  RotateCcw,
   Building2,
+  Filter,
+  Plus,
+  RotateCcw,
+  Search,
+  Users,
 } from "lucide-react";
 import {
   tablePagination,
   type PaginationMeta,
 } from "@/features/common/pagination";
-import { usePeopleAdmin } from "../context";
+import { usePeopleAdmin } from "@/features/people/context";
 import {
+  openModalAction,
+  resetFiltersAction,
+  setPageAction,
   setSearchAction,
   setStatusFilterAction,
-  setDepartmentFilterAction,
-  setPageAction,
-  resetFiltersAction,
-} from "../context/action";
-import { useGetHrmsEmployeesQuery } from "../context/api";
-import type { HrmsEmployee } from "../types";
+} from "@/features/people/context/action";
+import { useGetHrmsEmployeesQuery } from "@/features/people/context/api";
+import type { HrmsEmployee } from "@/features/people/types";
 
 const STATUS_OPTIONS = [
   { value: "ALL", label: "All Statuses" },
@@ -45,7 +45,7 @@ const STATUS_OPTIONS = [
   { value: "TERMINATED", label: "Terminated" },
 ];
 
-export const EmployeeTable = () => {
+export const EmployeeTable: React.FC = () => {
   const { state, dispatch } = usePeopleAdmin();
   const { data, isLoading, isFetching } = useGetHrmsEmployeesQuery({
     search: state.searchQuery.trim() || undefined,
@@ -61,15 +61,9 @@ export const EmployeeTable = () => {
     limit: state.limit,
   });
 
-  const employees: HrmsEmployee[] =
-    (data as any)?.items ||
-    (data as any)?.data ||
-    (Array.isArray(data) ? data : []);
-  const rawMeta = (data as any)?.meta;
-  const totalCount = rawMeta?.total ?? (data as any)?.total ?? employees.length;
-  const totalPages =
-    rawMeta?.totalPages ??
-    Math.max(1, Math.ceil(totalCount / (state.limit || 10)));
+  const employees = data?.items ?? [];
+  const totalCount = data?.meta.total ?? employees.length;
+  const totalPages = data?.meta.totalPages ?? 1;
 
   const paginationMeta: PaginationMeta = {
     total: totalCount,
@@ -214,7 +208,6 @@ export const EmployeeTable = () => {
     >
       <CardHeader className="p-4 sm:p-5 border-b border-[var(--gy-border)]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Search Input */}
           <div className="flex items-center gap-2 flex-1 max-w-md">
             <Input
               placeholder="Search by name, email, employee code..."
@@ -227,7 +220,6 @@ export const EmployeeTable = () => {
             />
           </div>
 
-          {/* Action & Filter Controls */}
           <div className="flex flex-wrap items-center gap-2">
             <Dropdown
               size="sm"
@@ -253,6 +245,7 @@ export const EmployeeTable = () => {
               variant="primary"
               size="sm"
               leftIcon={<Plus className="size-3.5" />}
+              onClick={() => dispatch(openModalAction("employee"))}
             >
               Add Employee
             </Button>

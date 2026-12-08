@@ -6,9 +6,12 @@ import React, {
   useReducer,
   type ReactNode,
 } from "react";
-import type { PeopleAdminState } from "../types";
-import type { PeopleAdminAction } from "./action";
-import { initialPeopleAdminState, peopleAdminReducer } from "./reducer";
+import type { PeopleAdminTab, PeopleAdminState } from "@/features/people/types";
+import type { PeopleAdminAction } from "@/features/people/context/action";
+import {
+  initialPeopleAdminState,
+  peopleAdminReducer,
+} from "@/features/people/context/reducer";
 
 interface PeopleAdminContextType {
   state: PeopleAdminState;
@@ -19,11 +22,32 @@ const PeopleAdminContext = createContext<PeopleAdminContextType | undefined>(
   undefined,
 );
 
-export const PeopleAdminProvider = ({ children }: { children: ReactNode }) => {
-  const [state, dispatch] = useReducer(
-    peopleAdminReducer,
-    initialPeopleAdminState,
-  );
+const VALID_TABS = new Set<PeopleAdminTab>([
+  "self-service",
+  "employees",
+  "attendance",
+  "leave",
+  "payroll",
+  "complaints",
+  "governance",
+  "performance",
+  "recruitment",
+  "hr-permissions",
+]);
+
+export const PeopleAdminProvider: React.FC<{
+  initialTab?: string;
+  children: ReactNode;
+}> = ({ initialTab, children }) => {
+  const normalizedTab: PeopleAdminTab =
+    initialTab && VALID_TABS.has(initialTab as PeopleAdminTab)
+      ? (initialTab as PeopleAdminTab)
+      : "employees";
+
+  const [state, dispatch] = useReducer(peopleAdminReducer, {
+    ...initialPeopleAdminState,
+    currentTab: normalizedTab,
+  });
 
   return (
     <PeopleAdminContext.Provider value={{ state, dispatch }}>
@@ -32,7 +56,7 @@ export const PeopleAdminProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const usePeopleAdmin = () => {
+export const usePeopleAdmin = (): PeopleAdminContextType => {
   const ctx = useContext(PeopleAdminContext);
   if (!ctx) {
     throw new Error("usePeopleAdmin must be used within a PeopleAdminProvider");

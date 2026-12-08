@@ -6,7 +6,8 @@ export interface ServiceMetric {
   status: ServiceMetricStatus;
 }
 
-export type ServiceStatus = "HEALTHY" | "ONLINE" | "OFFLINE" | "DEGRADED" | "READY";
+export type ServiceStatus =
+  "HEALTHY" | "ONLINE" | "OFFLINE" | "DEGRADED" | "READY";
 
 export interface EcosystemService {
   id: "backend" | "frontend" | "home" | "desktop" | string;
@@ -24,3 +25,5 @@ export interface EcosystemService {
 }
 
 export type ServiceFilter = "ALL" | "ONLINE" | "DEGRADED" | "OFFLINE";
+
+export type InfraHubTab = "mesh" | "realtime" | "queues";

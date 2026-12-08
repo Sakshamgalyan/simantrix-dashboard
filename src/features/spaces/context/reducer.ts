@@ -7,6 +7,9 @@ export function spacesReducer(
   action: SpacesAction,
 ): SpacesState {
   switch (action.type) {
+    case "SET_VIEW_MODE":
+      return { ...state, viewMode: action.payload };
+
     case "SET_SEARCH_QUERY":
       return { ...state, searchQuery: action.payload };
 
@@ -68,7 +71,8 @@ export function spacesReducer(
         // Only set default capacity if creating a new room
         formCapacity: state.editingRoom
           ? state.formCapacity
-          : (ROOM_TYPE_META[action.payload]?.defaultCapacity ?? state.formCapacity),
+          : (ROOM_TYPE_META[action.payload]?.defaultCapacity ??
+            state.formCapacity),
       };
 
     case "SET_FORM_CAPACITY":
@@ -84,17 +88,40 @@ export function spacesReducer(
         ...state,
         isConfigModalOpen: true,
         actionError: null,
-        configName: office?.name || state.configName || "Simantrix Digital Campus",
-        configMapAssetKey: office?.mapAssetKey || state.configMapAssetKey || "default_office_map",
-        configMaxCapacity: office?.maxCapacity || state.configMaxCapacity || 100,
-        configDefaultDimension: oc.defaultDimension || state.configDefaultDimension || "3d",
-        configAllow2dMode: oc.allow2dMode !== undefined ? oc.allow2dMode : state.configAllow2dMode,
-        configProximityRadius: oc.proximityVoiceRadius || state.configProximityRadius || 120,
-        configAmbientSound: oc.ambientSound || state.configAmbientSound || "lofi_work",
-        configAmbientVolume: oc.ambientSoundVolume !== undefined ? oc.ambientSoundVolume : state.configAmbientVolume,
-        configCollisionPhysics: oc.collisionPhysics !== undefined ? oc.collisionPhysics : state.configCollisionPhysics,
-        configWelcomeMessage: oc.welcomeBroadcast || state.configWelcomeMessage || "Welcome to our digital headquarters!",
-        configEnableGuestAccess: oc.enableGuestAccess !== undefined ? oc.enableGuestAccess : state.configEnableGuestAccess,
+        configName:
+          office?.name || state.configName || "Simantrix Digital Campus",
+        configMapAssetKey:
+          office?.mapAssetKey ||
+          state.configMapAssetKey ||
+          "default_office_map",
+        configMaxCapacity:
+          office?.maxCapacity || state.configMaxCapacity || 100,
+        configDefaultDimension:
+          oc.defaultDimension || state.configDefaultDimension || "3d",
+        configAllow2dMode:
+          oc.allow2dMode !== undefined
+            ? oc.allow2dMode
+            : state.configAllow2dMode,
+        configProximityRadius:
+          oc.proximityVoiceRadius || state.configProximityRadius || 120,
+        configAmbientSound:
+          oc.ambientSound || state.configAmbientSound || "lofi_work",
+        configAmbientVolume:
+          oc.ambientSoundVolume !== undefined
+            ? oc.ambientSoundVolume
+            : state.configAmbientVolume,
+        configCollisionPhysics:
+          oc.collisionPhysics !== undefined
+            ? oc.collisionPhysics
+            : state.configCollisionPhysics,
+        configWelcomeMessage:
+          oc.welcomeBroadcast ||
+          state.configWelcomeMessage ||
+          "Welcome to our digital headquarters!",
+        configEnableGuestAccess:
+          oc.enableGuestAccess !== undefined
+            ? oc.enableGuestAccess
+            : state.configEnableGuestAccess,
       };
     }
 

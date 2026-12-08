@@ -27,7 +27,6 @@ import {
   Shield,
   KeyRound,
   AlertTriangle,
-  HelpCircle,
   FolderGit2,
 } from "lucide-react";
 import {
@@ -45,6 +44,7 @@ import {
   setCopiedSecretAction,
   setConfirmRotateOpenAction,
   setRotatingSecretAction,
+  setRotatedGithubSecretAction,
 } from "@/features/integrations/context/action";
 import { DeleteModal } from "@/components/common/delete-modal";
 
@@ -72,6 +72,7 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
     deleteRepoTarget,
     deletingRepo,
     showSecret,
+    rotatedGithubSecret,
     copiedWebhook,
     copiedSecret,
     confirmRotateOpen,
@@ -87,7 +88,7 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
     useUpdateGitHubOrgIntegrationMutation();
 
   const allowedRepos = integration?.allowedRepoUrls || [];
-  const webhookSecret = integration?.webhookSecret || "";
+  const webhookSecret = rotatedGithubSecret || integration?.webhookSecret || "";
   const webhookUrl = GITHUB_WEBHOOK_URL;
 
   const {
@@ -151,11 +152,17 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
 
     dispatch(setRotatingSecretAction(true));
     try {
-      await updateIntegration({
+      const updated = await updateIntegration({
         allowedRepoUrls: allowedRepos,
         rotateSecret: true,
       }).unwrap();
-      toast.success("HMAC Webhook secret regenerated.");
+      if (updated?.webhookSecret) {
+        dispatch(setRotatedGithubSecretAction(updated.webhookSecret));
+        dispatch(setShowSecretAction(true));
+      }
+      toast.success(
+        "HMAC Webhook secret regenerated. Copy it now before leaving this page.",
+      );
       dispatch(setConfirmRotateOpenAction(false));
     } catch (err) {
       toast.error(queryErrorMessage(err, "Failed to regenerate secret."));
@@ -186,16 +193,25 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <Typography variant="h5" weight="semibold" textColor="var(--gy-text)">
+              <Typography
+                variant="h5"
+                weight="semibold"
+                textColor="var(--gy-text)"
+              >
                 GitHub Multi-Repo Synchronization
               </Typography>
-              <Chip size="xs" variant="success" icon={<Sparkles className="size-3" />}>
+              <Chip
+                size="xs"
+                variant="success"
+                icon={<Sparkles className="size-3" />}
+              >
                 ENTERPRISE
               </Chip>
             </div>
             <Typography variant="small" textColor="var(--gy-text-secondary)">
-              Authorize GitHub repositories for your organization. Digital workplace members can view branches,
-              synchronize code changes, and receive real-time commit push notifications.
+              Authorize GitHub repositories for your organization. Digital
+              workplace members can view branches, synchronize code changes, and
+              receive real-time commit push notifications.
             </Typography>
           </div>
         </div>
@@ -226,7 +242,9 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
               type="url"
               size="sm"
               placeholder="https://github.com/organization/repository"
-              leftIcon={<GitBranch className="size-4 text-[var(--gy-text-secondary)]" />}
+              leftIcon={
+                <GitBranch className="size-4 text-[var(--gy-text-secondary)]" />
+              }
               hasError={Boolean(formErrors.repoUrl)}
               error={formErrors.repoUrl?.message}
               disabled={isUpdating}
@@ -249,8 +267,13 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
       ) : (
         <div className="rounded-xl border border-[var(--gy-border)] bg-[var(--gy-surface-hover)] p-3 flex items-center gap-2.5">
           <Shield className="size-4 text-[var(--gy-primary)] shrink-0" />
-          <Typography variant="small" textColor="var(--gy-text-secondary)" as="span">
-            Repository authorizations can only be managed by Superadmins and Organization Owners/Admins.
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-secondary)"
+            as="span"
+          >
+            Repository authorizations can only be managed by Superadmins and
+            Organization Owners/Admins.
           </Typography>
         </div>
       )}
@@ -260,7 +283,11 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FolderGit2 className="size-4 text-[var(--gy-primary)]" />
-            <Typography variant="small" weight="semibold" textColor="var(--gy-text)">
+            <Typography
+              variant="small"
+              weight="semibold"
+              textColor="var(--gy-text)"
+            >
               Authorized Repositories ({allowedRepos.length})
             </Typography>
           </div>
@@ -273,8 +300,13 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
 
         {allowedRepos.length === 0 && !isLoading ? (
           <div className="rounded-xl border border-dashed border-[var(--gy-border)] p-6 text-center">
-            <Typography variant="small" textColor="var(--gy-text-secondary)" align="center">
-              No repositories authorized yet. Enter a GitHub repository URL above to enable real-time workplace code integration.
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-secondary)"
+              align="center"
+            >
+              No repositories authorized yet. Enter a GitHub repository URL
+              above to enable real-time workplace code integration.
             </Typography>
           </div>
         ) : (
@@ -369,7 +401,11 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <KeyRound className="size-4 text-[var(--gy-primary)]" />
-            <Typography variant="small" weight="semibold" textColor="var(--gy-text)">
+            <Typography
+              variant="small"
+              weight="semibold"
+              textColor="var(--gy-text)"
+            >
               GitHub Webhook Setup (HMAC-SHA256)
             </Typography>
           </div>
@@ -395,14 +431,23 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
           >
             Settings → Webhooks → Add webhook
           </Typography>
-          ) with Content type <code className="font-mono text-xs text-[var(--gy-primary)]">application/json</code>.
+          ) with Content type{" "}
+          <code className="font-mono text-xs text-[var(--gy-primary)]">
+            application/json
+          </code>
+          .
         </Typography>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Payload URL */}
           <div className="rounded-xl border border-[var(--gy-border)] bg-[var(--gy-surface)] p-3 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <Typography variant="small" as="span" textColor="var(--gy-text-secondary)" className="text-[11px] font-medium uppercase tracking-wider">
+              <Typography
+                variant="small"
+                as="span"
+                textColor="var(--gy-text-secondary)"
+                className="text-[11px] font-medium uppercase tracking-wider"
+              >
                 Payload URL
               </Typography>
               <Button
@@ -411,19 +456,29 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
                 size="xs"
                 onClick={() => handleCopy(webhookUrl, "webhook")}
                 className="flex items-center gap-1 text-[var(--gy-primary)] hover:underline p-0 h-auto"
-                aria-label={copiedWebhook ? "Webhook URL copied" : "Copy Webhook URL"}
+                aria-label={
+                  copiedWebhook ? "Webhook URL copied" : "Copy Webhook URL"
+                }
               >
                 {copiedWebhook ? (
                   <Check className="size-3 text-emerald-400" />
                 ) : (
                   <Copy className="size-3" />
                 )}
-                <Typography variant="small" as="span" textColor="var(--gy-primary)">
+                <Typography
+                  variant="small"
+                  as="span"
+                  textColor="var(--gy-primary)"
+                >
                   {copiedWebhook ? "Copied" : "Copy"}
                 </Typography>
               </Button>
             </div>
-            <Typography variant="small" textColor="var(--gy-text)" className="font-mono text-xs truncate select-all block bg-[var(--gy-surface-hover)] p-2 rounded-lg">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text)"
+              className="font-mono text-xs truncate select-all block bg-[var(--gy-surface-hover)] p-2 rounded-lg"
+            >
               {webhookUrl}
             </Typography>
           </div>
@@ -432,7 +487,12 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
           <div className="rounded-xl border border-[var(--gy-border)] bg-[var(--gy-surface)] p-3 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5">
-                <Typography variant="small" as="span" textColor="var(--gy-text-secondary)" className="text-[11px] font-medium uppercase tracking-wider">
+                <Typography
+                  variant="small"
+                  as="span"
+                  textColor="var(--gy-text-secondary)"
+                  className="text-[11px] font-medium uppercase tracking-wider"
+                >
                   Secret (HMAC-SHA256)
                 </Typography>
                 <Button
@@ -444,7 +504,11 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
                   aria-label={showSecret ? "Hide secret" : "Show secret"}
                   title={showSecret ? "Hide secret" : "Show secret"}
                 >
-                  {showSecret ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
+                  {showSecret ? (
+                    <EyeOff className="size-3" />
+                  ) : (
+                    <Eye className="size-3" />
+                  )}
                 </Button>
               </div>
               <Button
@@ -453,21 +517,48 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
                 size="xs"
                 onClick={() => handleCopy(webhookSecret, "secret")}
                 className="flex items-center gap-1 text-[var(--gy-primary)] hover:underline p-0 h-auto"
-                aria-label={copiedSecret ? "Webhook secret copied" : "Copy Webhook secret"}
+                aria-label={
+                  copiedSecret ? "Webhook secret copied" : "Copy Webhook secret"
+                }
               >
                 {copiedSecret ? (
                   <Check className="size-3 text-emerald-400" />
                 ) : (
                   <Copy className="size-3" />
                 )}
-                <Typography variant="small" as="span" textColor="var(--gy-primary)">
+                <Typography
+                  variant="small"
+                  as="span"
+                  textColor="var(--gy-primary)"
+                >
                   {copiedSecret ? "Copied" : "Copy"}
                 </Typography>
               </Button>
             </div>
-            <Typography variant="small" textColor="var(--gy-text)" className="font-mono text-xs truncate select-all block bg-[var(--gy-surface-hover)] p-2 rounded-lg">
-              {showSecret ? webhookSecret : "••••••••••••••••••••••••••••••••"}
+            <Typography
+              variant="small"
+              textColor="var(--gy-text)"
+              className="font-mono text-xs truncate select-all block bg-[var(--gy-surface-hover)] p-2 rounded-lg"
+            >
+              {rotatedGithubSecret
+                ? showSecret
+                  ? rotatedGithubSecret
+                  : "••••••••••••••••••••••••••••••••"
+                : integration?.webhookSecretConfigured
+                  ? integration.webhookSecret ||
+                    `••••••••${integration.webhookSecretLast4 ?? "••••"}`
+                  : "No webhook secret configured yet — click Regenerate"}
             </Typography>
+            {!rotatedGithubSecret && integration?.webhookSecretConfigured && (
+              <Typography
+                variant="small"
+                textColor="var(--gy-text-subtle)"
+                className="text-[11px] block"
+              >
+                Secrets are masked on read for security. Regenerate to issue and
+                copy a new signing secret once.
+              </Typography>
+            )}
           </div>
         </div>
       </div>
@@ -478,7 +569,10 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
         onClose={() => dispatch(setDeleteRepoTargetAction(null))}
         onConfirm={handleConfirmRemoveRepo}
         title="Remove Authorized Repository"
-        itemName={deleteRepoTarget?.replace(/^https?:\/\/github\.com\//, "") || undefined}
+        itemName={
+          deleteRepoTarget?.replace(/^https?:\/\/github\.com\//, "") ||
+          undefined
+        }
         itemType="GitHub repository"
         confirmText="Remove Repository"
         isDeleting={deletingRepo}
@@ -521,7 +615,9 @@ export function GitHubIntegrationCard({ canEdit }: GitHubIntegrationCardProps) {
       >
         <div className="space-y-3 py-1">
           <Typography variant="small" textColor="var(--gy-text-secondary)">
-            Rotating this secret will immediately invalidate the active HMAC key. Any existing GitHub webhooks will fail verification until updated in repository settings.
+            Rotating this secret will immediately invalidate the active HMAC
+            key. Any existing GitHub webhooks will fail verification until
+            updated in repository settings.
           </Typography>
         </div>
       </Modal>

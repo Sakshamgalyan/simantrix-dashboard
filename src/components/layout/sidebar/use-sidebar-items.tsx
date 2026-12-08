@@ -9,7 +9,9 @@ import { usePendingDevelopers } from "@/components/layout/sidebar/use-pending-de
 export function useSidebarItems(scope: ConsoleScope): SidebarItemData[] {
   const { user, organization } = useAuth();
   const planTier = organization?.planTier;
-  const pendingDevelopers = usePendingDevelopers(scope === "admin" && hasPermission(user, "developers:manage"));
+  const pendingDevelopers = usePendingDevelopers(
+    scope === "admin" && hasPermission(user, "developers:manage"),
+  );
 
   return useMemo<SidebarItemData[]>(
     () =>
@@ -32,7 +34,8 @@ export function useSidebarItems(scope: ConsoleScope): SidebarItemData[] {
         };
         // Live counts replace the static route badges
         if (r.path.endsWith("developers")) {
-          item.badge = pendingDevelopers > 0 ? String(pendingDevelopers) : undefined;
+          item.badge =
+            pendingDevelopers > 0 ? String(pendingDevelopers) : undefined;
           item.badgeColor = "warning";
         }
         if (r.path.endsWith("leads")) item.badge = undefined;
@@ -40,7 +43,7 @@ export function useSidebarItems(scope: ConsoleScope): SidebarItemData[] {
           item.badge = user?.twoFactorEnabled ? undefined : "Action";
           item.badgeColor = "warning";
         }
-        if (r.path.endsWith("subscription") && planTier) {
+        if (r.path.endsWith("billing") && planTier) {
           item.badge = planTier;
           item.badgeColor = "primary";
         }

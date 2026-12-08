@@ -4,8 +4,11 @@ import type {
   DeleteFeatureResponse,
   FeatureFlag,
   FeatureFlagsOverview,
+  FeatureOrgLookup,
+  FeatureOverridesResponse,
   ImportDefaultsResponse,
   UpdateFeatureRequest,
+  UpsertFeatureOverrideRequest,
 } from "@/features/feature-flags/types";
 
 /** A catalog change also changes what each organization's feature list shows. */
@@ -25,7 +28,10 @@ export const featureFlagsApi = dashboardApi.injectEndpoints({
       invalidatesTags: [...CATALOG_CHANGE_TAGS],
     }),
 
-    updateFeature: build.mutation<FeatureFlag, { featureKey: string; body: UpdateFeatureRequest }>({
+    updateFeature: build.mutation<
+      FeatureFlag,
+      { featureKey: string; body: UpdateFeatureRequest }
+    >({
       query: ({ featureKey, body }) => ({
         url: `/feature-flags/${encodeURIComponent(featureKey)}`,
         method: "PATCH",
@@ -48,6 +54,48 @@ export const featureFlagsApi = dashboardApi.injectEndpoints({
       query: () => ({ url: "/feature-flags/import-defaults", method: "POST" }),
       invalidatesTags: [...CATALOG_CHANGE_TAGS],
     }),
+
+    getOverrideOrgs: build.query<FeatureOrgLookup[], void>({
+      query: () => "/feature-flags/orgs/lookup",
+      providesTags: ["Organizations"],
+    }),
+
+    getFeatureOverrides: build.query<FeatureOverridesResponse, string>({
+      query: (featureKey) =>
+        `/feature-flags/${encodeURIComponent(featureKey)}/orgs`,
+      providesTags: (_res, _err, featureKey) => [
+        { type: "FeatureFlags", id: `overrides-${featureKey}` },
+      ],
+    }),
+
+    upsertOrgFeatureOverride: build.mutation<
+      void,
+      { featureKey: string; orgId: string; body: UpsertFeatureOverrideRequest }
+    >({
+      query: ({ featureKey, orgId, body }) => ({
+        url: `/feature-flags/${encodeURIComponent(featureKey)}/orgs/${encodeURIComponent(orgId)}`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_res, _err, arg) => [
+        ...CATALOG_CHANGE_TAGS,
+        { type: "FeatureFlags", id: `overrides-${arg.featureKey}` },
+      ],
+    }),
+
+    deleteOrgFeatureOverride: build.mutation<
+      void,
+      { featureKey: string; orgId: string }
+    >({
+      query: ({ featureKey, orgId }) => ({
+        url: `/feature-flags/${encodeURIComponent(featureKey)}/orgs/${encodeURIComponent(orgId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_res, _err, arg) => [
+        ...CATALOG_CHANGE_TAGS,
+        { type: "FeatureFlags", id: `overrides-${arg.featureKey}` },
+      ],
+    }),
   }),
 });
 
@@ -57,4 +105,8 @@ export const {
   useUpdateFeatureMutation,
   useDeleteFeatureMutation,
   useImportDefaultFeaturesMutation,
+  useGetOverrideOrgsQuery,
+  useGetFeatureOverridesQuery,
+  useUpsertOrgFeatureOverrideMutation,
+  useDeleteOrgFeatureOverrideMutation,
 } = featureFlagsApi;

@@ -1,20 +1,8 @@
 "use client";
 
 import React from "react";
-import {
-  Button,
-  Card,
-  Chip,
-  ProgressBar,
-  Typography,
-} from "@galyan/ui";
-import {
-  Edit2,
-  Lock,
-  Trash2,
-  Users2,
-  Sparkles,
-} from "lucide-react";
+import { Button, Card, Chip, ProgressBar, Typography } from "@galyan/ui";
+import { Edit2, Lock, Trash2, Users2 } from "lucide-react";
 import type { OrgRoomItem } from "../types/api";
 import { ROOM_TYPE_META } from "../common/constants";
 
@@ -25,12 +13,7 @@ export interface SpaceCardProps {
   onDelete: (room: OrgRoomItem) => void;
 }
 
-export function SpaceCard({
-  room,
-  canEdit,
-  onEdit,
-  onDelete,
-}: SpaceCardProps) {
+export function SpaceCard({ room, canEdit, onEdit, onDelete }: SpaceCardProps) {
   const meta = ROOM_TYPE_META[room.type] || ROOM_TYPE_META.OPEN_WORKSPACE;
   const IconComp = meta.icon;
 
@@ -165,10 +148,7 @@ export function SpaceCard({
             Max {room.capacity} persons
           </Typography>
         </div>
-        <Chip
-          size="xs"
-          variant={room.isPrivate ? "warning" : "neutral"}
-        >
+        <Chip size="xs" variant={room.isPrivate ? "warning" : "neutral"}>
           {room.isPrivate ? "Restricted Access" : "Open Zone"}
         </Chip>
       </div>

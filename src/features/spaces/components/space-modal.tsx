@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useReducer } from "react";
 import {
   Button,
   Dropdown,
@@ -12,7 +12,7 @@ import {
 } from "@galyan/ui";
 import { Boxes } from "lucide-react";
 import { queryErrorMessage } from "@/store";
-import { useSpaces } from "../context";
+import { useSpaces } from "@/features/spaces/context";
 import {
   closeCreateModalAction,
   closeEditModalAction,
@@ -22,16 +22,41 @@ import {
   setFormNameAction,
   setFormTypeAction,
   setIsSavingAction,
-} from "../context/action";
+} from "@/features/spaces/context/action";
 import {
   useCreateOrgRoomMutation,
+  useListOrgZonesQuery,
   useUpdateOrgRoomMutation,
-} from "../context/api";
-import { ROOM_TYPE_OPTIONS } from "../common/constants";
-import type { RoomType } from "../types/api";
+} from "@/features/spaces/context/api";
+import { ROOM_TYPE_OPTIONS } from "@/features/spaces/common/constants";
+import type { RoomType } from "@/features/spaces/types/api";
 
-export function SpaceModal() {
+interface ExtraRoomFieldsState {
+  zoneId: string | null;
+  equipmentText: string | null;
+  isBookable: boolean | null;
+}
+
+const extraFieldsReducer = (
+  state: ExtraRoomFieldsState,
+  action:
+    | { type: "PATCH"; payload: Partial<ExtraRoomFieldsState> }
+    | { type: "RESET" },
+): ExtraRoomFieldsState => {
+  if (action.type === "RESET") {
+    return { zoneId: null, equipmentText: null, isBookable: null };
+  }
+  return { ...state, ...action.payload };
+};
+
+export const SpaceModal: React.FC = () => {
   const { state, dispatch } = useSpaces();
+  const [extra, dispatchExtra] = useReducer(extraFieldsReducer, {
+    zoneId: null,
+    equipmentText: null,
+    isBookable: null,
+  });
+  const { data: zones = [] } = useListOrgZonesQuery();
   const {
     isCreateModalOpen,
     editingRoom,
@@ -51,12 +76,24 @@ export function SpaceModal() {
 
   const handleClose = useCallback(() => {
     if (isSaving) return;
+    dispatchExtra({ type: "RESET" });
     if (isEditing) {
       dispatch(closeEditModalAction());
     } else {
       dispatch(closeCreateModalAction());
     }
   }, [isSaving, isEditing, dispatch]);
+
+  const effectiveZoneId =
+    extra.zoneId !== null ? extra.zoneId : (editingRoom?.zoneId ?? "");
+  const effectiveEquipment =
+    extra.equipmentText !== null
+      ? extra.equipmentText
+      : (editingRoom?.equipment ?? []).join(", ");
+  const effectiveBookable =
+    extra.isBookable !== null
+      ? extra.isBookable
+      : (editingRoom?.isBookable ?? true);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -65,6 +102,11 @@ export function SpaceModal() {
         toast.error("Please enter a space name.");
         return;
       }
+
+      const equipmentList = effectiveEquipment
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
 
       dispatch(setIsSavingAction(true));
       dispatch(setActionErrorAction(null));
@@ -78,10 +120,14 @@ export function SpaceModal() {
               type: formType,
               capacity: Number(formCapacity) || 10,
               isPrivate: formIsPrivate,
+              zoneId: effectiveZoneId || null,
+              equipment: equipmentList,
+              isBookable: effectiveBookable,
             },
           }).unwrap();
 
           toast.success(`Space '${formName}' updated successfully.`);
+          dispatchExtra({ type: "RESET" });
           dispatch(closeEditModalAction());
         } else {
           await createRoom({
@@ -89,9 +135,13 @@ export function SpaceModal() {
             type: formType,
             capacity: Number(formCapacity) || 10,
             isPrivate: formIsPrivate,
+            zoneId: effectiveZoneId || undefined,
+            equipment: equipmentList,
+            isBookable: effectiveBookable,
           }).unwrap();
 
           toast.success(`Space '${formName}' created successfully.`);
+          dispatchExtra({ type: "RESET" });
           dispatch(closeCreateModalAction());
         }
       } catch (err) {
@@ -110,6 +160,9 @@ export function SpaceModal() {
       formType,
       formCapacity,
       formIsPrivate,
+      effectiveBookable,
+      effectiveEquipment,
+      effectiveZoneId,
       isEditing,
       editingRoom,
       createRoom,
@@ -197,7 +250,9 @@ export function SpaceModal() {
           placeholder="e.g. 10"
           value={formCapacity.toString()}
           onChange={(e) =>
-            dispatch(setFormCapacityAction(Math.max(1, Number(e.target.value) || 1)))
+            dispatch(
+              setFormCapacityAction(Math.max(1, Number(e.target.value) || 1)),
+            )
           }
           helperText="Virtual 3D desks and spatial audio boundaries scale according to this capacity."
           required
@@ -229,7 +284,60 @@ export function SpaceModal() {
             onChange={(e) => dispatch(setFormIsPrivateAction(e.target.checked))}
           />
         </div>
+
+        <Dropdown
+          label="Assigned Floor Zone (Optional)"
+          options={[
+            { value: "", label: "No specific wing / Standalone" },
+            ...zones.map((z) => ({
+              value: z.id,
+              label: `${z.name} (${z.zoneType})`,
+            })),
+          ]}
+          value={effectiveZoneId}
+          onChange={(val) =>
+            dispatchExtra({
+              type: "PATCH",
+              payload: { zoneId: String(val) },
+            })
+          }
+        />
+
+        <Input
+          label="Room Equipment (comma-separated)"
+          placeholder="4K Display, Interactive Whiteboard, Spatial Audio"
+          value={effectiveEquipment}
+          onChange={(e) =>
+            dispatchExtra({
+              type: "PATCH",
+              payload: { equipmentText: e.target.value },
+            })
+          }
+          fullWidth
+        />
+
+        <div className="flex items-center justify-between rounded-xl border border-[var(--gy-border)] p-3 bg-[var(--gy-surface-subtle)]">
+          <div className="space-y-0.5">
+            <Typography
+              variant="p"
+              weight="medium"
+              className="text-xs font-medium"
+            >
+              Bookable for Scheduled Meetings
+            </Typography>
+          </div>
+          <Toggle
+            size="sm"
+            checked={effectiveBookable}
+            onChange={(e) =>
+              dispatchExtra({
+                type: "PATCH",
+                payload: { isBookable: e.target.checked },
+              })
+            }
+          />
+        </div>
       </form>
     </Modal>
   );
-}
+};

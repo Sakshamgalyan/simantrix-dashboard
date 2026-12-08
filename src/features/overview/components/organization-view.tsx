@@ -8,10 +8,19 @@ import { pageParams } from "@/features/common/pagination";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useGetOrgMembersQuery } from "@/features/users/context/api";
 import type { TeamMemberRecord } from "@/features/users/types/api";
-import { useGetOrgAnalyticsOverviewQuery } from "@/features/analytics/context/api";
+import {
+  useGetOrgActivityAnalyticsQuery,
+  useGetOrgAnalyticsOverviewQuery,
+} from "@/features/analytics/context/api";
+import { useGetOrgDepartmentsQuery } from "@/features/departments/context/api";
+import { useGetOrgRoomsQuery } from "@/features/spaces/context/api";
 import { useOverview } from "@/features/overview/context";
-import { setSearchTerm, setPage, setSelectedMember } from "@/features/overview/context/action";
-import { WEEKLY_ATTENDANCE_MOCK, DEPARTMENT_DATA_MOCK } from "@/features/overview/common/constants";
+import {
+  setPage,
+  setSearchTerm,
+  setSelectedMember,
+} from "@/features/overview/context/action";
+import { DEPARTMENT_CHART_COLORS } from "@/features/overview/common/constants";
 import type { TeamMember } from "@/features/overview/types";
 import { OrganizationKpis } from "@/features/overview/components/organization-kpis";
 import { OrganizationCollaborationCharts } from "@/features/overview/components/organization-collaboration-charts";
@@ -19,20 +28,18 @@ import { OrganizationDepartmentOffice } from "@/features/overview/components/org
 import { OrganizationMembersTable } from "@/features/overview/components/organization-members-table";
 import { MemberDetailModal } from "@/features/overview/components/member-detail-modal";
 
-function toTeamMember(m: TeamMemberRecord): TeamMember {
-  return {
-    id: m.id,
-    userId: m.userId,
-    fullName: m.fullName || "Team Member",
-    email: m.email,
-    role: m.role || "MEMBER",
-    department: m.department || undefined,
-    status: (m.status as TeamMember["status"]) || "ACTIVE",
-    presenceStatus: "OFFLINE",
-  };
-}
+const toTeamMember = (member: TeamMemberRecord): TeamMember => ({
+  id: member.id,
+  userId: member.userId,
+  fullName: member.fullName || "Team Member",
+  email: member.email,
+  role: member.role || "MEMBER",
+  department: member.department || undefined,
+  status: (member.status as TeamMember["status"]) || "ACTIVE",
+  presenceStatus: "OFFLINE",
+});
 
-export function OrganizationView() {
+export const OrganizationView: React.FC = () => {
   const router = useRouter();
   const { user, isOwner, isAdmin } = useAuth();
   const { presenceMap, onlineUserIds } = useRealtime();
@@ -41,48 +48,73 @@ export function OrganizationView() {
 
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  // Stable query params to avoid duplicate re-fetches on parent renders
   const membersQueryArgs = useMemo(
     () => pageParams(page, { search: debouncedSearch }),
     [page, debouncedSearch],
   );
 
-  // Skip queries if user is not loaded yet (prevents 401s and double-fetches)
-  const analyticsQuery = useGetOrgAnalyticsOverviewQuery(undefined, { skip: !user });
-  const membersQuery = useGetOrgMembersQuery(membersQueryArgs, { skip: !user });
+  const analyticsQuery = useGetOrgAnalyticsOverviewQuery(undefined, {
+    skip: !user,
+  });
+  const activityQuery = useGetOrgActivityAnalyticsQuery(7, { skip: !user });
+  const departmentsQuery = useGetOrgDepartmentsQuery(undefined, {
+    skip: !user,
+  });
+  const roomsQuery = useGetOrgRoomsQuery(undefined, { skip: !user });
+  const membersQuery = useGetOrgMembersQuery(membersQueryArgs, {
+    skip: !user,
+  });
 
   const analytics = analyticsQuery.data;
   const totalMembers = analytics?.totalMembers ?? 0;
   const activeMembers = analytics?.activeMembers ?? 0;
   const membersData = membersQuery.data;
-  const members = useMemo<TeamMember[]>(() => (membersData?.data ?? []).map(toTeamMember), [membersData]);
+  const members = useMemo<TeamMember[]>(
+    () => (membersData?.data ?? []).map(toTeamMember),
+    [membersData],
+  );
   const loading = membersQuery.isLoading;
   const canInvite = isOwner || isAdmin;
 
-  // Real-time presence enhancement
+  const departmentChartData = useMemo(() => {
+    const depts = departmentsQuery.data ?? [];
+    return depts.slice(0, 6).map((dept, index) => ({
+      label: dept.name,
+      value: dept.memberCount,
+      color: DEPARTMENT_CHART_COLORS[index % DEPARTMENT_CHART_COLORS.length],
+    }));
+  }, [departmentsQuery.data]);
+
   const enhancedMembers = useMemo(() => {
-    return members.map((m) => {
-      const live = presenceMap[m.userId];
+    return members.map((member) => {
+      const live = presenceMap[member.userId];
       if (live) {
-        return { ...m, presenceStatus: live.status, lastActive: "Active now" };
+        return {
+          ...member,
+          presenceStatus: live.status,
+          lastActive: "Active now",
+        };
       }
-      if (onlineUserIds.includes(m.userId)) {
-        return { ...m, presenceStatus: "ONLINE" as const, lastActive: "Active now" };
+      if (onlineUserIds.includes(member.userId)) {
+        return {
+          ...member,
+          presenceStatus: "ONLINE" as const,
+          lastActive: "Active now",
+        };
       }
-      return m;
+      return member;
     });
   }, [members, presenceMap, onlineUserIds]);
 
-  // Presence breakdown calculation with accurate values and stable chart rendering
   const presenceBreakdown = useMemo(() => {
     let onlineCount = 0;
     let inMeetingCount = 0;
     let awayCount = 0;
     const seen = new Set<string>();
 
-    Object.values(presenceMap).forEach((p) => {
-      seen.add(p.userId);
-      switch (p.status) {
+    Object.values(presenceMap).forEach((presence) => {
+      seen.add(presence.userId);
+      switch (presence.status) {
         case "ONLINE":
           onlineCount++;
           break;
@@ -98,13 +130,37 @@ export function OrganizationView() {
     onlineUserIds.forEach((id) => {
       if (!seen.has(id)) onlineCount++;
     });
-    const offlineCount = Math.max(totalMembers - onlineCount - inMeetingCount - awayCount, 0);
+
+    const offlineCount = Math.max(
+      totalMembers - onlineCount - inMeetingCount - awayCount,
+      0,
+    );
 
     return [
-      { name: "Online now", value: onlineCount, color: "var(--gy-success)", dot: "bg-[var(--gy-success)]" },
-      { name: "In meeting", value: inMeetingCount, color: "var(--gy-primary)", dot: "bg-[var(--gy-primary)]" },
-      { name: "Away", value: awayCount, color: "var(--gy-warning)", dot: "bg-[var(--gy-warning)]" },
-      { name: "Offline", value: offlineCount, color: "var(--gy-text-subtle)", dot: "bg-[var(--gy-text-subtle)]" },
+      {
+        name: "Online now",
+        value: onlineCount,
+        color: "var(--gy-success)",
+        dot: "bg-[var(--gy-success)]",
+      },
+      {
+        name: "In meeting",
+        value: inMeetingCount,
+        color: "var(--gy-primary)",
+        dot: "bg-[var(--gy-primary)]",
+      },
+      {
+        name: "Away",
+        value: awayCount,
+        color: "var(--gy-warning)",
+        dot: "bg-[var(--gy-warning)]",
+      },
+      {
+        name: "Offline",
+        value: offlineCount,
+        color: "var(--gy-text-subtle)",
+        dot: "bg-[var(--gy-text-subtle)]",
+      },
     ];
   }, [presenceMap, onlineUserIds, totalMembers]);
 
@@ -117,14 +173,19 @@ export function OrganizationView() {
       />
 
       <OrganizationCollaborationCharts
-        weeklyAttendanceData={WEEKLY_ATTENDANCE_MOCK}
+        weeklyAttendanceData={activityQuery.data?.dailySeries ?? []}
         presenceBreakdown={presenceBreakdown}
+        loading={activityQuery.isLoading}
+        rangeLabel="Last 7 days"
       />
 
       <OrganizationDepartmentOffice
-        departmentData={DEPARTMENT_DATA_MOCK}
+        departmentData={departmentChartData}
+        rooms={roomsQuery.data ?? []}
         activeMembers={activeMembers}
         onlineCount={onlineUserIds.length}
+        departmentLoading={departmentsQuery.isLoading}
+        roomsLoading={roomsQuery.isLoading}
       />
 
       <OrganizationMembersTable
@@ -134,8 +195,8 @@ export function OrganizationView() {
         meta={membersData?.meta}
         canInvite={canInvite}
         onSearchChange={(val) => dispatch(setSearchTerm(val))}
-        onPageChange={(p) => dispatch(setPage(p))}
-        onSelectMember={(m) => dispatch(setSelectedMember(m))}
+        onPageChange={(nextPage) => dispatch(setPage(nextPage))}
+        onSelectMember={(member) => dispatch(setSelectedMember(member))}
       />
 
       <MemberDetailModal
@@ -146,4 +207,4 @@ export function OrganizationView() {
       />
     </div>
   );
-}
+};

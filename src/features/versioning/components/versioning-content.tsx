@@ -3,7 +3,7 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import { Button, Chip } from "@galyan/ui";
-import { Laptop, Plus, ShieldCheck, ExternalLink } from "lucide-react";
+import { Laptop, Plus, ExternalLink } from "lucide-react";
 import { AdminHero } from "@/components/layout/common/hero";
 import {
   AdminLoadError,

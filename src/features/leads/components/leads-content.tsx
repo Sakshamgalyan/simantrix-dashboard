@@ -13,7 +13,7 @@ import { LeadDetailDrawer } from "@/features/leads/components/lead-detail-drawer
 
 export const LeadsContent = () => {
   const { state, setTab, refresh, exportCsv } = useLeadsContext();
-  const { tab, summary, refreshing } = state;
+  const { tab, summary } = state;
 
   const tabs = [
     {
@@ -62,7 +62,11 @@ export const LeadsContent = () => {
       >
         {tab === "pipeline" ? (
           state.listError && state.items.length === 0 ? (
-            <AdminLoadError title="Leads unavailable" message={state.listError} onRetry={() => void refresh()} />
+            <AdminLoadError
+              title="Leads unavailable"
+              message={state.listError}
+              onRetry={() => void refresh()}
+            />
           ) : (
             <div className="space-y-3">
               <LeadsToolbar />

@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Spinner, Typography } from "@galyan/ui";
-import { api, ApiError, isAuthenticatedResponse } from "@/lib/api-client/apiClient";
+import {
+  api,
+  ApiError,
+  isAuthenticatedResponse,
+} from "@/lib/api-client/apiClient";
 import { useAuth } from "@/features/auth";
 import { getHomePath } from "@/utils/home-path";
 
@@ -16,19 +20,19 @@ interface HandoffExchangeResponse {
   authenticated?: boolean;
 }
 
-type HandoffFailure = "expired" | "error";
-
 /**
  * The code is single use, so it is redeemed at most once per page load: this module-level
  * promise survives Strict Mode's double effect and Activity hide/show (which re-run effects).
  */
-let handoff: { code: string; result: Promise<HandoffExchangeResponse> } | null = null;
+let handoff: { code: string; result: Promise<HandoffExchangeResponse> } | null =
+  null;
 
 function redeemHandoffCode(): Promise<HandoffExchangeResponse> {
   const url = new URL(window.location.href);
   const code = url.searchParams.get("code");
   const stateParam = url.searchParams.get("state");
-  const errorParam = url.searchParams.get("error_description") || url.searchParams.get("error");
+  const errorParam =
+    url.searchParams.get("error_description") || url.searchParams.get("error");
 
   if (errorParam) {
     return Promise.reject(new ApiError(errorParam, 400));
@@ -53,25 +57,36 @@ function redeemHandoffCode(): Promise<HandoffExchangeResponse> {
     // Keep the code out of browser history straight away
     url.searchParams.delete("code");
     url.searchParams.delete("state");
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
   }
 
   if (handoff && (!code || code === handoff.code)) return handoff.result;
-  if (!code) return Promise.reject(new ApiError("Missing authorization code", 401));
+  if (!code)
+    return Promise.reject(new ApiError("Missing authorization code", 401));
 
   if (oauthProvider) {
     handoff = {
       code,
-      result: api.post<HandoffExchangeResponse>(`/auth/oauth/${oauthProvider}`, {
-        provider: oauthProvider,
-        code,
-        redirectUri: `${window.location.origin}/auth/callback`,
-      }),
+      result: api.post<HandoffExchangeResponse>(
+        `/auth/oauth/${oauthProvider}`,
+        {
+          provider: oauthProvider,
+          code,
+          redirectUri: `${window.location.origin}/auth/callback`,
+          state: stateParam || undefined,
+        },
+      ),
     };
   } else {
     handoff = {
       code,
-      result: api.post<HandoffExchangeResponse>("/auth/handoff/exchange", { code }),
+      result: api.post<HandoffExchangeResponse>("/auth/handoff/exchange", {
+        code,
+      }),
     };
   }
 
@@ -104,7 +119,12 @@ const AuthCallbackPage = () => {
       .catch((err: unknown) => {
         if (!active) return;
         if (err instanceof ApiError) {
-          setFailure(err.message || (err.statusCode === 401 ? "Sign-in link has expired." : "Authentication error."));
+          setFailure(
+            err.message ||
+              (err.statusCode === 401
+                ? "Sign-in link has expired."
+                : "Authentication error."),
+          );
         } else {
           setFailure("Something went wrong while verifying your account.");
         }
@@ -119,10 +139,16 @@ const AuthCallbackPage = () => {
     return (
       <div className="grid h-dvh place-items-center bg-[var(--gy-background)] px-4">
         <div className="flex max-w-sm flex-col items-center gap-4 text-center">
-          <Typography variant="h2" className="text-lg font-semibold text-[var(--gy-text)]">
+          <Typography
+            variant="h2"
+            className="text-lg font-semibold text-[var(--gy-text)]"
+          >
             Authentication failed
           </Typography>
-          <Typography variant="p" className="text-sm text-[var(--gy-text-subtle)]">
+          <Typography
+            variant="p"
+            className="text-sm text-[var(--gy-text-subtle)]"
+          >
             {failure}
           </Typography>
           <div className="flex flex-col sm:flex-row gap-2 w-full mt-2">
@@ -142,7 +168,10 @@ const AuthCallbackPage = () => {
     <div className="grid h-dvh place-items-center bg-[var(--gy-background)]">
       <div className="flex flex-col items-center gap-3">
         <Spinner size="lg" color="primary" />
-        <Typography variant="span" className="text-xs uppercase tracking-widest text-[var(--gy-text-subtle)]">
+        <Typography
+          variant="span"
+          className="text-xs uppercase tracking-widest text-[var(--gy-text-subtle)]"
+        >
           Signing you in
         </Typography>
       </div>

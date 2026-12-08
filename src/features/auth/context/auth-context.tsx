@@ -41,6 +41,26 @@ export const HANDOFF_CALLBACK_PATH = "/auth/callback";
 /** Console a session was opened in; developers choose it right after signing in. */
 export type LoginPortal = "DEVELOPER" | "ORGANIZATION";
 
+/** One organization the caller owns or is an active member of. */
+export interface OrganizationMembershipSummary {
+  id: string;
+  name?: string;
+  slug?: string;
+  status?: string;
+  planTier?: string;
+  role: string;
+}
+
+export interface CreateSelfOrgInput {
+  name: string;
+  legalName?: string;
+  industry?: string;
+  companySize?: string;
+  country?: string;
+  website?: string;
+  businessEmail?: string;
+}
+
 export interface CurrentUserSession {
   id: string;
   name: string;
@@ -54,14 +74,8 @@ export interface CurrentUserSession {
   twoFactorEnabled: boolean;
   isEmailVerified: boolean;
   permissions: string[];
-  organization: {
-    id: string;
-    name: string;
-    slug: string;
-    status?: string;
-    planTier?: string;
-    role?: string;
-  } | null;
+  organization: OrganizationMembershipSummary | null;
+  organizations: OrganizationMembershipSummary[];
   /** The login session behind the current token (one active device per user). */
   session: {
     id: string;
@@ -75,6 +89,7 @@ export interface CurrentUserSession {
 export interface AuthContextType {
   user: CurrentUserSession | null;
   organization: Organization | null;
+  organizations: OrganizationMembershipSummary[];
   isAuthenticated: boolean;
   isLoading: boolean;
   backendError: BackendErrorInfo | null;
@@ -93,6 +108,12 @@ export interface AuthContextType {
     tempToken: string,
     code: string,
   ) => Promise<{ success: boolean; error?: string }>;
+  switchOrganization: (
+    organizationId: string,
+  ) => Promise<{ success: boolean; error?: string }>;
+  createOrganization: (
+    payload: CreateSelfOrgInput,
+  ) => Promise<{ success: boolean; organizationId?: string; error?: string }>;
   /** Ends this device's session on the backend, then clears local state. */
   logout: () => Promise<void>;
   /** Clears local state only: for when the backend already ended the session. */
@@ -101,6 +122,7 @@ export interface AuthContextType {
   refreshSession: () => Promise<CurrentUserSession | null>;
   isOwner: boolean;
   isAdmin: boolean;
+  isHR: boolean;
   isManagerOrHigher: boolean;
   canManageTeam: boolean;
   canManageBilling: boolean;
@@ -126,10 +148,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const cached = getCachedBackendOfflineState();
     if (cached) {
-      setBackendError({
-        message: cached.message,
-        statusCode: cached.statusCode,
-        timestamp: cached.timestamp,
+      queueMicrotask(() => {
+        setBackendError({
+          message: cached.message,
+          statusCode: cached.statusCode,
+          timestamp: cached.timestamp,
+        });
       });
     }
   }, []);
@@ -243,8 +267,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             userType: profile.userType,
             twoFactorEnabled: profile.twoFactorEnabled ?? false,
             isEmailVerified: profile.isEmailVerified ?? false,
-            permissions: profile.permissions || ["*"],
+            permissions: Array.isArray(profile.permissions)
+              ? profile.permissions
+              : [],
             organization: profile.organization || null,
+            organizations: Array.isArray(profile.organizations)
+              ? profile.organizations
+              : profile.organization
+                ? [profile.organization]
+                : [],
             session: profile.session || null,
           };
 
@@ -351,7 +382,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (typeof window !== "undefined") {
       if (window.location.pathname === HANDOFF_CALLBACK_PATH) return;
       if (window.location.pathname.startsWith("/auth")) {
-        setIsLoading(false);
+        queueMicrotask(() => {
+          setIsLoading(false);
+        });
         return;
       }
     }
@@ -424,6 +457,59 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const switchOrganization = useCallback(
+    async (
+      organizationId: string,
+    ): Promise<{ success: boolean; error?: string }> => {
+      try {
+        await api.post("/auth/switch-organization", { organizationId });
+        storeDispatch(dashboardApi.util.resetApiState());
+        await fetchSession();
+        return { success: true };
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message
+            : "Could not switch organization.";
+        return { success: false, error: msg };
+      }
+    },
+    [fetchSession, storeDispatch],
+  );
+
+  const createOrganization = useCallback(
+    async (
+      payload: CreateSelfOrgInput,
+    ): Promise<{
+      success: boolean;
+      organizationId?: string;
+      error?: string;
+    }> => {
+      try {
+        const created = await api.post("/organizations", payload);
+        const createdId =
+          created && typeof created === "object" && "id" in created
+            ? String((created as { id: string }).id)
+            : undefined;
+        if (createdId) {
+          await api.post("/auth/switch-organization", {
+            organizationId: createdId,
+          });
+        }
+        storeDispatch(dashboardApi.util.resetApiState());
+        await fetchSession();
+        return { success: true, organizationId: createdId };
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message
+            : "Failed to create organization.";
+        return { success: false, error: msg };
+      }
+    },
+    [fetchSession, storeDispatch],
+  );
+
   const logout = useCallback(async () => {
     // Free this device's slot so the account can sign in elsewhere
     try {
@@ -439,6 +525,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const isSuperAdmin = user?.platformRole === "SUPERADMIN";
   const isOwner = user?.role === "OWNER" || isSuperAdmin;
   const isAdmin = user?.role === "ADMIN" || isOwner;
+  const isHR = user?.role === "HR" || isAdmin;
   const isManagerOrHigher = user?.role === "MANAGER" || isAdmin;
   const canManageTeam = isAdmin;
   const canManageBilling = isOwner || isAdmin;
@@ -449,6 +536,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       value={{
         user,
         organization,
+        organizations: user?.organizations ?? [],
         isAuthenticated,
         isLoading,
         backendError,
@@ -456,11 +544,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         retryConnection,
         login,
         verify2FA,
+        switchOrganization,
+        createOrganization,
         logout,
         clearLocalSession,
         refreshSession: fetchSession,
         isOwner,
         isAdmin,
+        isHR,
         isManagerOrHigher,
         canManageTeam,
         canManageBilling,

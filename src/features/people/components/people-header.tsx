@@ -1,16 +1,20 @@
 "use client";
 
 import React from "react";
-import { Card, Chip, Button, Typography } from "@galyan/ui";
-import { UserPlus, RotateCw } from "lucide-react";
-import { usePeopleAdmin } from "../context";
+import { useRouter } from "next/navigation";
+import { Button, Chip } from "@galyan/ui";
+import { CalendarHeart, RotateCw, UserPlus } from "lucide-react";
+import { PageHero } from "@/components/layout/common/hero";
+import { usePeopleAdmin } from "@/features/people/context";
+import { openModalAction } from "@/features/people/context/action";
 import {
-  useGetHrmsSummaryQuery,
   useGetHrmsEmployeesQuery,
-} from "../context/api";
+  useGetHrmsSummaryQuery,
+} from "@/features/people/context/api";
 
-export const PeopleHeader = () => {
-  const { state } = usePeopleAdmin();
+export const PeopleHeader: React.FC = () => {
+  const router = useRouter();
+  const { state, dispatch } = usePeopleAdmin();
   const {
     data: summary,
     refetch: refetchSummary,
@@ -34,46 +38,40 @@ export const PeopleHeader = () => {
 
   const totalHeadcount = summary?.headcount?.total ?? 0;
   const presentToday = summary?.todayAttendance?.present ?? 0;
+  const pendingLeaves = summary?.todayAttendance?.pendingLeaveRequests ?? 0;
 
   return (
-    <Card
-      variant="elevated"
-      radius="xl"
-      padding="md"
-      className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs"
-    >
-      <div className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-center">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip variant="soft" size="sm">
-              Enterprise HRMS &amp; Workforce
+    <PageHero
+      title="People & Workforce Management"
+      description="Enterprise HRMS directory, daily check-in attendance, leave approvals, India-compliant payroll, OKRs, and talent pipeline."
+      chips={
+        <>
+          <Chip variant="soft" size="sm">
+            Enterprise HRMS
+          </Chip>
+          <Chip variant="neutral" size="sm">
+            {totalHeadcount} licensed staff
+          </Chip>
+          <Chip variant="success" size="sm">
+            {presentToday} present today
+          </Chip>
+          {pendingLeaves > 0 && (
+            <Chip variant="warning" size="sm">
+              {pendingLeaves} pending leaves
             </Chip>
-            <Chip variant="neutral" size="sm">
-              {totalHeadcount} licensed staff
-            </Chip>
-            <Chip variant="success" size="sm">
-              {presentToday} present today
-            </Chip>
-          </div>
-          <Typography
-            variant="h3"
-            weight="bold"
-            textColor="var(--gy-text)"
-            className="text-lg sm:text-xl xl:text-2xl tracking-tight"
+          )}
+        </>
+      }
+      actions={
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<CalendarHeart className="size-3.5" />}
+            onClick={() => router.push("/organization/holidays")}
           >
-            People &amp; Workforce Management
-          </Typography>
-          <Typography
-            variant="p"
-            textColor="var(--gy-text-secondary)"
-            className="max-w-2xl text-xs sm:text-sm leading-relaxed"
-          >
-            Enterprise HRMS, compliance engine, automated payroll, and
-            multi-stage recruitment.
-          </Typography>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+            Holidays &amp; Broadcasts
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -84,21 +82,19 @@ export const PeopleHeader = () => {
             }
             disabled={isRefreshing}
             onClick={handleRefresh}
-            className="flex-1 sm:flex-initial"
           >
             Refresh
           </Button>
-
           <Button
             variant="primary"
             size="sm"
             leftIcon={<UserPlus className="size-3.5" />}
-            className="flex-1 sm:flex-initial"
+            onClick={() => dispatch(openModalAction("employee"))}
           >
             Add Employee
           </Button>
-        </div>
-      </div>
-    </Card>
+        </>
+      }
+    />
   );
 };

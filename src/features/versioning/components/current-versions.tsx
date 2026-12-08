@@ -14,7 +14,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
-  Download,
   Gauge,
   Laptop,
   Plus,
@@ -22,7 +21,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { relativeTime } from "@/utils/format";
-import { APP_META, CHANNEL_META } from "@/features/versioning/common/constants";
+import { CHANNEL_META } from "@/features/versioning/common/constants";
 import { useVersioningContext } from "@/features/versioning/context";
 import {
   RELEASE_CHANNELS,

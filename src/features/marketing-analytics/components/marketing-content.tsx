@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Chip, Dropdown, Typography } from "@galyan/ui";
+import { Chip, Dropdown, Typography } from "@galyan/ui";
 import {
   CalendarRange,
   Compass,
@@ -9,12 +9,19 @@ import {
   Megaphone,
   MonitorSmartphone,
 } from "lucide-react";
-import { AdminLoadError, AdminPageSkeleton, SectionEmpty } from "@/components/layout/common/states";
+import {
+  AdminLoadError,
+  AdminPageSkeleton,
+  SectionEmpty,
+} from "@/components/layout/common/states";
 import { GlassSection } from "@/components/layout/common/glass-section";
 import { formatDate, relativeTime } from "@/utils/format";
 import { useMarketingContext } from "@/features/marketing-analytics/context";
 import type { MarketingRange } from "@/features/marketing-analytics/types";
-import { getCountryVisual, RANGE_OPTIONS } from "@/features/marketing-analytics/common/constants";
+import {
+  getCountryVisual,
+  RANGE_OPTIONS,
+} from "@/features/marketing-analytics/common/constants";
 import { MarketingKpis } from "@/features/marketing-analytics/components/marketing-kpis";
 import { TrafficTrend } from "@/features/marketing-analytics/components/traffic-trend";
 import { ChannelsChart } from "@/features/marketing-analytics/components/channels-chart";
@@ -23,15 +30,22 @@ import { RankedList } from "@/features/marketing-analytics/components/ranked-lis
 import { LeadFunnel } from "@/features/marketing-analytics/components/lead-funnel";
 import { RecentVisitsTable } from "@/features/marketing-analytics/components/recent-visits-table";
 
-const RANGE_DROPDOWN = RANGE_OPTIONS.map((o) => ({ value: o.id, label: `Last ${o.label}` }));
+const RANGE_DROPDOWN = RANGE_OPTIONS.map((o) => ({
+  value: o.id,
+  label: `Last ${o.label}`,
+}));
 
 export const MarketingContent = () => {
   const { state, setRange, refresh } = useMarketingContext();
-  const { report, error, refreshing, range } = state;
+  const { report, error, range } = state;
 
   if (!report) {
     return error ? (
-      <AdminLoadError title="Marketing analytics unavailable" message={error} onRetry={refresh} />
+      <AdminLoadError
+        title="Marketing analytics unavailable"
+        message={error}
+        onRetry={refresh}
+      />
     ) : (
       <AdminPageSkeleton kpis={5} />
     );
@@ -39,7 +53,9 @@ export const MarketingContent = () => {
 
   const { totals } = report;
   // `to` is exclusive (start of tomorrow, UTC), so the last day shown is the day before
-  const lastDay = new Date(new Date(report.range.to).getTime() - 1).toISOString();
+  const lastDay = new Date(
+    new Date(report.range.to).getTime() - 1,
+  ).toISOString();
 
   return (
     <div className="space-y-3">
@@ -50,10 +66,19 @@ export const MarketingContent = () => {
             <CalendarRange className="size-4" />
           </div>
           <div className="min-w-0">
-            <Typography variant="small" weight="medium" textColor="var(--gy-text)" className="block truncate">
+            <Typography
+              variant="small"
+              weight="medium"
+              textColor="var(--gy-text)"
+              className="block truncate"
+            >
               {formatDate(report.range.from)} – {formatDate(lastDay)}
             </Typography>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs block">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs block"
+            >
               Updated {relativeTime(report.generatedAt)}
             </Typography>
           </div>
@@ -85,13 +110,17 @@ export const MarketingContent = () => {
           aside={
             report.topPages.length > 0 ? (
               <Chip size="sm" variant="neutral">
-                {report.topPages.length} {report.topPages.length === 1 ? "page" : "pages"}
+                {report.topPages.length}{" "}
+                {report.topPages.length === 1 ? "page" : "pages"}
               </Chip>
             ) : null
           }
         >
           {report.topPages.length === 0 ? (
-            <SectionEmpty icon={<FileText className="size-5" />} title="No page views yet" />
+            <SectionEmpty
+              icon={<FileText className="size-5" />}
+              title="No page views yet"
+            />
           ) : (
             <RankedList
               total={totals.visits}
@@ -108,7 +137,9 @@ export const MarketingContent = () => {
                   </Typography>
                 ),
                 count: p.visits,
-                icon: <FileText className="size-3.5 text-[var(--gy-text-subtle)]" />,
+                icon: (
+                  <FileText className="size-3.5 text-[var(--gy-text-subtle)]" />
+                ),
               }))}
             />
           )}
@@ -120,7 +151,8 @@ export const MarketingContent = () => {
           aside={
             report.campaigns.length > 0 ? (
               <Chip size="sm" variant="neutral">
-                {report.campaigns.length} {report.campaigns.length === 1 ? "campaign" : "campaigns"}
+                {report.campaigns.length}{" "}
+                {report.campaigns.length === 1 ? "campaign" : "campaigns"}
               </Chip>
             ) : null
           }
@@ -134,14 +166,14 @@ export const MarketingContent = () => {
           ) : (
             <RankedList
               total={totals.visits}
-              items={report.campaigns
-                .slice(0, 8)
-                .map((c) => ({
-                  key: c.campaign,
-                  label: c.campaign,
-                  count: c.visits,
-                  icon: <Megaphone className="size-3.5 text-[var(--gy-text-subtle)]" />,
-                }))}
+              items={report.campaigns.slice(0, 8).map((c) => ({
+                key: c.campaign,
+                label: c.campaign,
+                count: c.visits,
+                icon: (
+                  <Megaphone className="size-3.5 text-[var(--gy-text-subtle)]" />
+                ),
+              }))}
             />
           )}
         </GlassSection>
@@ -162,31 +194,37 @@ export const MarketingContent = () => {
           aside={
             report.countries.length > 0 ? (
               <Chip size="sm" variant="neutral">
-                {report.countries.length} {report.countries.length === 1 ? "country" : "countries"}
+                {report.countries.length}{" "}
+                {report.countries.length === 1 ? "country" : "countries"}
               </Chip>
             ) : null
           }
         >
           {report.countries.length === 0 ? (
-            <SectionEmpty icon={<Globe2 className="size-5" />} title="No location data yet" />
+            <SectionEmpty
+              icon={<Globe2 className="size-5" />}
+              title="No location data yet"
+            />
           ) : (
             <RankedList
               total={totals.visits}
-              items={report.countries
-                .slice(0, 8)
-                .map((c) => {
-                  const { flag, name } = getCountryVisual(c.label);
-                  return {
-                    key: c.label,
-                    label: name,
-                    count: c.count,
-                    icon: (
-                      <span className="text-sm select-none" role="img" aria-label={name}>
-                        {flag}
-                      </span>
-                    ),
-                  };
-                })}
+              items={report.countries.slice(0, 8).map((c) => {
+                const { flag, name } = getCountryVisual(c.label);
+                return {
+                  key: c.label,
+                  label: name,
+                  count: c.count,
+                  icon: (
+                    <span
+                      className="text-sm select-none"
+                      role="img"
+                      aria-label={name}
+                    >
+                      {flag}
+                    </span>
+                  ),
+                };
+              })}
             />
           )}
         </GlassSection>

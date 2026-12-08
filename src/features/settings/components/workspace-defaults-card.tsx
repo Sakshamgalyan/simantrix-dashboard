@@ -1,9 +1,20 @@
 "use client";
 
 import React from "react";
-import { Card, CardHeader, CardBody, Button, Dropdown, Typography } from "@galyan/ui";
+import {
+  Card,
+  CardHeader,
+  CardBody,
+  Button,
+  Dropdown,
+  Typography,
+} from "@galyan/ui";
 import { Globe, Save } from "lucide-react";
-import { TIMEZONE_OPTIONS, LOCALE_OPTIONS } from "@/features/settings/common/constants";
+import {
+  TIMEZONE_OPTIONS,
+  LOCALE_OPTIONS,
+} from "@/features/settings/common/constants";
+import { WorkingDaysPicker } from "@/components/common/working-days-picker";
 import type { OrgSettings } from "@/types/dashboard";
 
 export interface WorkspaceDefaultsCardProps {
@@ -11,7 +22,10 @@ export interface WorkspaceDefaultsCardProps {
   canEdit: boolean;
   loading: boolean;
   saving: boolean;
-  onChange: <K extends keyof OrgSettings>(field: K, value: OrgSettings[K]) => void;
+  onChange: <K extends keyof OrgSettings>(
+    field: K,
+    value: OrgSettings[K],
+  ) => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
@@ -38,11 +52,21 @@ export const WorkspaceDefaultsCard = ({
             <Globe className="size-4.5" />
           </div>
           <div>
-            <Typography variant="h3" weight="bold" textColor="var(--gy-text)" className="text-base sm:text-lg">
+            <Typography
+              variant="h3"
+              weight="bold"
+              textColor="var(--gy-text)"
+              className="text-base sm:text-lg"
+            >
               Workspace locale &amp; defaults
             </Typography>
-            <Typography variant="p" textColor="var(--gy-text-secondary)" className="text-xs sm:text-sm mt-0.5">
-              Global date and time settings applied across your digital offices and calendar integrations.
+            <Typography
+              variant="p"
+              textColor="var(--gy-text-secondary)"
+              className="text-xs sm:text-sm mt-0.5"
+            >
+              Global date and time settings applied across your digital offices
+              and calendar integrations.
             </Typography>
           </div>
         </div>
@@ -69,6 +93,13 @@ export const WorkspaceDefaultsCard = ({
             />
           </div>
 
+          <WorkingDaysPicker
+            value={settingsForm.workingDays ?? [1, 2, 3, 4, 5]}
+            timezone={settingsForm.timezone}
+            disabled={!canEdit || saving}
+            onChange={(nextDays) => onChange("workingDays", nextDays)}
+          />
+
           {canEdit && (
             <div className="flex justify-end pt-2">
               <Button
@@ -81,7 +112,7 @@ export const WorkspaceDefaultsCard = ({
                 loadingText="Saving settings..."
                 className="w-full sm:w-auto"
               >
-                Save locale defaults
+                Save locale &amp; schedule
               </Button>
             </div>
           )}

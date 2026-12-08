@@ -34,24 +34,34 @@ import {
 import { useAuth } from "@/features/auth";
 import { queryErrorMessage } from "@/store";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useDepartments } from "../context";
+import { useDepartments } from "@/features/departments/context";
 import {
   openReassignModalAction,
   resetFiltersAction,
   setSearchQueryAction,
   setSelectedDepartmentAction,
-} from "../context/action";
-import { useGetOrgDepartmentsQuery } from "../context/api";
-import { getDepartmentMeta } from "../common/constants";
-import { DepartmentCard } from "./department-card";
-import { ReassignModal } from "./reassign-modal";
-import type { DepartmentMember } from "../types/api";
+} from "@/features/departments/context/action";
+import { useGetOrgDepartmentsQuery } from "@/features/departments/context/api";
+import { getDepartmentMeta } from "@/features/departments/common/constants";
+import { DepartmentCard } from "@/features/departments/components/department-card";
+import { ReassignModal } from "@/features/departments/components/reassign-modal";
+import type { DepartmentMember } from "@/features/departments/types/api";
 
-const ICON_TILE = "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
+const ICON_TILE =
+  "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
 
-export function DepartmentsContent() {
-  const { isOwner, isAdmin, user } = useAuth();
-  const canEdit = isOwner || isAdmin || user?.platformRole === "SUPERADMIN";
+export const DepartmentsContent = ({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) => {
+  const { isOwner, isAdmin, isManagerOrHigher, isHR, user } = useAuth();
+  const canEdit =
+    isOwner ||
+    isAdmin ||
+    isManagerOrHigher ||
+    isHR ||
+    user?.platformRole === "SUPERADMIN";
 
   const { state, dispatch } = useDepartments();
   const { searchQuery, selectedDepartment, actionError } = state;
@@ -60,7 +70,10 @@ export function DepartmentsContent() {
 
   const departmentsQuery = useGetOrgDepartmentsQuery();
   const { refetch, isLoading, isFetching } = departmentsQuery;
-  const departments = departmentsQuery.data ?? [];
+  const departments = useMemo(
+    () => departmentsQuery.data ?? [],
+    [departmentsQuery.data],
+  );
 
   const loadError = departmentsQuery.error
     ? queryErrorMessage(departmentsQuery.error, "Failed to load departments.")
@@ -74,7 +87,8 @@ export function DepartmentsContent() {
     .reduce((acc, d) => acc + d.memberCount, 0);
   const leadsCount = departments.filter((d) => Boolean(d.lead)).length;
   const unassignedCount =
-    departments.find((d) => d.name === "General / Unassigned")?.memberCount ?? 0;
+    departments.find((d) => d.name === "General / Unassigned")?.memberCount ??
+    0;
   const totalMembers = totalAssignedMembers + unassignedCount;
   const assignedPercentage =
     totalMembers > 0
@@ -109,7 +123,8 @@ export function DepartmentsContent() {
     : null;
   const ActiveDepartmentIcon = activeDepartmentMeta?.icon ?? Layers;
 
-  const hasActiveFilters = Boolean(searchQuery.trim()) || selectedDepartment !== null;
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) || selectedDepartment !== null;
 
   // Table columns for the selected department roster
   const columns: Column<DepartmentMember>[] = useMemo(() => {
@@ -121,11 +136,7 @@ export function DepartmentsContent() {
           const isCurrent = row.userId === user?.id;
           return (
             <div className="flex items-center gap-3">
-              <Avatar
-                size="sm"
-                name={row.fullName}
-                src={row.avatarUrl}
-              />
+              <Avatar size="sm" name={row.fullName} src={row.avatarUrl} />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <Typography
@@ -179,11 +190,19 @@ export function DepartmentsContent() {
         header: "Job title",
         accessor: (row) =>
           row.jobTitle ? (
-            <Typography variant="small" textColor="var(--gy-text)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text)"
+              className="text-xs"
+            >
               {row.jobTitle}
             </Typography>
           ) : (
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs italic">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs italic"
+            >
               Not specified
             </Typography>
           ),
@@ -236,76 +255,87 @@ export function DepartmentsContent() {
           title="Departments operation error"
           description={error}
           button={
-            <Button variant="danger-soft" size="xs" onClick={() => void refetch()}>
+            <Button
+              variant="danger-soft"
+              size="xs"
+              onClick={() => void refetch()}
+            >
               Retry
             </Button>
           }
         />
       )}
 
-      {/* Hero Header */}
-      <Card
-        variant="elevated"
-        radius="xl"
-        padding="md"
-        className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs"
-      >
-        <div className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-center">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Chip variant="soft" size="sm">
-                Team structure &amp; hierarchy
-              </Chip>
-              <Chip variant="neutral" size="sm">
-                {totalDepartments} departments
-              </Chip>
-              <Chip variant="primary" size="sm">
-                {totalAssignedMembers} mapped seats
-              </Chip>
+      {/* Hero Header (hidden when embedded in Team & Access tabs) */}
+      {!embedded && (
+        <Card
+          variant="elevated"
+          radius="xl"
+          padding="md"
+          className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs"
+        >
+          <div className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-center">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Chip variant="soft" size="sm">
+                  Team structure &amp; hierarchy
+                </Chip>
+                <Chip variant="neutral" size="sm">
+                  {totalDepartments} departments
+                </Chip>
+                <Chip variant="primary" size="sm">
+                  {totalAssignedMembers} mapped seats
+                </Chip>
+              </div>
+              <Typography
+                variant="h3"
+                weight="bold"
+                textColor="var(--gy-text)"
+                className="text-lg sm:text-xl xl:text-2xl tracking-tight"
+              >
+                Departments &amp; Team Hierarchy
+              </Typography>
+              <Typography
+                variant="p"
+                textColor="var(--gy-text-secondary)"
+                className="max-w-2xl text-xs sm:text-sm leading-relaxed"
+              >
+                Organize team members by discipline, designate department leads,
+                and manage organizational structure across your digital
+                workplace.
+              </Typography>
             </div>
-            <Typography
-              variant="h3"
-              weight="bold"
-              textColor="var(--gy-text)"
-              className="text-lg sm:text-xl xl:text-2xl tracking-tight"
-            >
-              Departments &amp; Team Hierarchy
-            </Typography>
-            <Typography
-              variant="p"
-              textColor="var(--gy-text-secondary)"
-              className="max-w-2xl text-xs sm:text-sm leading-relaxed"
-            >
-              Organize team members by discipline, designate department leads, and manage
-              organizational structure across your digital workplace.
-            </Typography>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<RotateCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />}
-              disabled={isFetching}
-              onClick={() => void refetch()}
-              className="flex-1 sm:flex-initial"
-            >
-              Refresh
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={
+                  <RotateCw
+                    className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+                  />
+                }
+                disabled={isFetching}
+                onClick={() => void refetch()}
+                className="flex-1 sm:flex-initial"
+              >
+                Refresh
+              </Button>
 
-            <Button
-              variant="primary"
-              size="sm"
-              href="/organization/users"
-              as={Link}
-              leftIcon={<UserPlus className="size-3.5" />}
-              className="flex-1 sm:flex-initial"
-            >
-              Invite teammate
-            </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                href="/organization/users"
+                as={Link}
+                leftIcon={<UserPlus className="size-3.5" />}
+                className="flex-1 sm:flex-initial"
+              >
+                Invite teammate
+              </Button>
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      )}
 
       {/* KPI Overview Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -333,7 +363,11 @@ export function DepartmentsContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--gy-text)]">
               <AnimatedNumber value={totalDepartments} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               units
             </Typography>
           </div>
@@ -345,7 +379,11 @@ export function DepartmentsContent() {
               showLabel={false}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Active organizational units
           </Typography>
         </Card>
@@ -374,7 +412,11 @@ export function DepartmentsContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600">
               <AnimatedNumber value={totalAssignedMembers} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               / {totalMembers} seats
             </Typography>
           </div>
@@ -386,7 +428,11 @@ export function DepartmentsContent() {
               showLabel={false}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             {assignedPercentage}% assigned to teams
           </Typography>
         </Card>
@@ -415,7 +461,11 @@ export function DepartmentsContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-amber-600">
               <AnimatedNumber value={leadsCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               appointed
             </Typography>
           </div>
@@ -430,7 +480,11 @@ export function DepartmentsContent() {
               }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Designated team leaders
           </Typography>
         </Card>
@@ -459,7 +513,11 @@ export function DepartmentsContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-purple-600">
               <AnimatedNumber value={unassignedCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               members
             </Typography>
           </div>
@@ -474,7 +532,11 @@ export function DepartmentsContent() {
               }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Pending department mapping
           </Typography>
         </Card>
@@ -631,7 +693,8 @@ export function DepartmentsContent() {
                     textColor="var(--gy-text-secondary)"
                     className="text-xs sm:text-sm mt-0.5"
                   >
-                    Team members assigned to this department with workspace roles and job titles.
+                    Team members assigned to this department with workspace
+                    roles and job titles.
                   </Typography>
                 </div>
               </div>
@@ -676,4 +739,4 @@ export function DepartmentsContent() {
       <ReassignModal />
     </div>
   );
-}
+};

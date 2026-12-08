@@ -14,34 +14,10 @@ export interface PlanCardProps {
 
 export const PlanCard = ({ plan, cycle, current, onChoose }: PlanCardProps) => {
   const isEnterprise = plan.planTier === "ENTERPRISE";
-  const isStarter = plan.planTier === "STARTER";
-  const isPro = plan.planTier === "PROFESSIONAL";
   const free = plan.pricePerSeatMonthly === 0 && plan.pricePerSeatYearly === 0;
 
-  // Strikethrough promotional cut prices
-  const originalMonthly = isStarter ? 499 : isPro ? 999 : null;
-  const originalYearly = isStarter ? 4990 : isPro ? 9990 : null;
-  const originalPrice = cycle === "YEARLY" ? originalYearly : originalMonthly;
-
-  const price = isStarter
-    ? cycle === "YEARLY"
-      ? plan.pricePerSeatYearly > 0
-        ? plan.pricePerSeatYearly
-        : 2490
-      : plan.pricePerSeatMonthly > 0
-        ? plan.pricePerSeatMonthly
-        : 249
-    : isPro
-      ? cycle === "YEARLY"
-        ? plan.pricePerSeatYearly > 0
-          ? plan.pricePerSeatYearly
-          : 5490
-        : plan.pricePerSeatMonthly > 0
-          ? plan.pricePerSeatMonthly
-          : 549
-      : cycle === "YEARLY"
-        ? plan.pricePerSeatYearly
-        : plan.pricePerSeatMonthly;
+  const price =
+    cycle === "YEARLY" ? plan.pricePerSeatYearly : plan.pricePerSeatMonthly;
 
   const yearlySaving =
     plan.pricePerSeatMonthly > 0
@@ -76,13 +52,9 @@ export const PlanCard = ({ plan, cycle, current, onChoose }: PlanCardProps) => {
               <Chip variant="primary" size="xs">
                 Current
               </Chip>
-            ) : isStarter ? (
-              <Chip variant="primary" size="xs">
-                50% OFF
-              </Chip>
-            ) : isPro ? (
+            ) : !free && cycle === "YEARLY" && yearlySaving > 0 ? (
               <Chip variant="success" size="xs">
-                45% OFF
+                Save {yearlySaving}%
               </Chip>
             ) : null}
           </div>
@@ -119,11 +91,6 @@ export const PlanCard = ({ plan, cycle, current, onChoose }: PlanCardProps) => {
           ) : (
             <>
               <div className="flex flex-wrap items-baseline gap-1.5">
-                {originalPrice ? (
-                  <span className="text-sm font-semibold line-through text-[var(--gy-text-subtle)] opacity-70">
-                    {money(originalPrice, plan.currency)}
-                  </span>
-                ) : null}
                 <Typography
                   variant="h2"
                   weight="bold"

@@ -16,10 +16,20 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useRealtime } from "@/features/realtime";
 import { queryErrorMessage } from "@/store";
 import type { OrgRole } from "@/types/dashboard";
-import type { TeamMemberRecord } from "@/features/users/types/api";
+import type {
+  OrgCustomRoleRecord,
+  TeamMemberRecord,
+} from "@/features/users/types/api";
 import type { UsersContextType } from "@/features/users/types/context";
-import type { UsersState, RemoveDialogState } from "@/features/users/types/state";
-import { initialUsersUiState, usersReducer } from "@/features/users/context/reducer";
+import type {
+  UsersState,
+  RemoveDialogState,
+  UsersHubTab,
+} from "@/features/users/types/state";
+import {
+  initialUsersUiState,
+  usersReducer,
+} from "@/features/users/context/reducer";
 import * as actions from "@/features/users/context/action";
 import {
   useGetOrgMembersQuery,
@@ -28,18 +38,33 @@ import {
   useRemoveOrgMemberMutation,
   useUpdateOrgMemberRoleMutation,
   useUpdateOrgMemberStatusMutation,
+  useGetOrgCustomRolesQuery,
+  useCreateOrgCustomRoleMutation,
+  useUpdateOrgCustomRoleMutation,
+  useDeleteOrgCustomRoleMutation,
+  useAssignMemberCustomRoleMutation,
+  useRevokeOrgInvitationMutation,
 } from "@/features/users/context/api";
 
 export const UsersContext = createContext<UsersContextType | undefined>(
   undefined,
 );
 
-export function UsersProvider({ children }: { children: React.ReactNode }) {
+export const UsersProvider = ({
+  children,
+  initialTab,
+}: {
+  children: React.ReactNode;
+  initialTab?: UsersHubTab;
+}) => {
   const { user: currentUser, canManageTeam } = useAuth();
   const { presenceMap, onlineUserIds } = useRealtime();
   const { toast } = useToast();
 
-  const [ui, dispatch] = useReducer(usersReducer, initialUsersUiState);
+  const [ui, dispatch] = useReducer(usersReducer, {
+    ...initialUsersUiState,
+    activeTab: initialTab ?? initialUsersUiState.activeTab,
+  });
 
   // Debounced server search
   const debouncedSearch = useDebounce(ui.search, 300);
@@ -57,9 +82,11 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
   );
   const overviewQuery = useGetOrgAnalyticsOverviewQuery();
   const securityQuery = useGetOrgSecurityQuery();
+  const rolesQuery = useGetOrgCustomRolesQuery();
 
   const { refetch: refetchMembers } = membersQuery;
   const { refetch: refetchOverview } = overviewQuery;
+  const { refetch: refetchRoles } = rolesQuery;
 
   // Mutations
   const [updateMemberRole] = useUpdateOrgMemberRoleMutation();
@@ -67,6 +94,16 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
   const [removeMember] = useRemoveOrgMemberMutation();
   const [inviteMember] = useInviteOrgMemberMutation();
   const [addOrgMember] = useAddOrgMemberMutation();
+  const [revokeOrgInvitation] = useRevokeOrgInvitationMutation();
+  const [createOrgCustomRole] = useCreateOrgCustomRoleMutation();
+  const [updateOrgCustomRole] = useUpdateOrgCustomRoleMutation();
+  const [deleteOrgCustomRole] = useDeleteOrgCustomRoleMutation();
+  const [assignMemberCustomRole] = useAssignMemberCustomRoleMutation();
+
+  const customRoles = useMemo<OrgCustomRoleRecord[]>(
+    () => rolesQuery.data ?? [],
+    [rolesQuery.data],
+  );
 
   const members = useMemo<TeamMemberRecord[]>(
     () => membersQuery.data?.data ?? [],
@@ -91,16 +128,20 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
     : null;
   const error = ui.actionError ?? loadError;
 
+  const setActiveTab = useCallback((tab: UsersHubTab) => {
+    dispatch(actions.setActiveTab(tab));
+  }, []);
+
   // Refresh
   const refresh = useCallback(async () => {
     dispatch(actions.setRefreshing(true));
     dispatch(actions.setActionError(null));
     try {
-      await Promise.all([refetchMembers(), refetchOverview()]);
+      await Promise.all([refetchMembers(), refetchOverview(), refetchRoles()]);
     } finally {
       dispatch(actions.setRefreshing(false));
     }
-  }, [refetchMembers, refetchOverview]);
+  }, [refetchMembers, refetchOverview, refetchRoles]);
 
   const dismissError = useCallback(() => {
     dispatch(actions.setActionError(null));
@@ -277,6 +318,10 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
     dispatch(actions.setSettingsRole(role));
   }, []);
 
+  const setSettingsCustomRole = useCallback((roleId: string) => {
+    dispatch(actions.setSettingsCustomRole(roleId));
+  }, []);
+
   const setSettingsStatus = useCallback((status: string) => {
     dispatch(actions.setSettingsStatus(status));
   }, []);
@@ -296,8 +341,11 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
       const promises: Promise<unknown>[] = [];
       const roleChanged = ui.settingsDialog.role !== member.role;
       const statusChanged = ui.settingsDialog.status !== member.status;
+      const nextCustomRoleId = ui.settingsDialog.customRoleId || null;
+      const prevCustomRoleId = member.customRoleId || null;
+      const customRoleChanged = nextCustomRoleId !== prevCustomRoleId;
 
-      if (!roleChanged && !statusChanged) {
+      if (!roleChanged && !statusChanged && !customRoleChanged) {
         dispatch(actions.closeSettingsDialog());
         return;
       }
@@ -318,6 +366,14 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
           }).unwrap(),
         );
       }
+      if (customRoleChanged) {
+        promises.push(
+          assignMemberCustomRole({
+            userId: member.userId,
+            roleId: nextCustomRoleId,
+          }).unwrap(),
+        );
+      }
 
       await Promise.all(promises);
       toast.success(`Settings updated for ${member.fullName || "member"}.`);
@@ -332,9 +388,11 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
   }, [
     ui.settingsDialog.member,
     ui.settingsDialog.role,
+    ui.settingsDialog.customRoleId,
     ui.settingsDialog.status,
     updateMemberRole,
     updateMemberStatus,
+    assignMemberCustomRole,
     toast,
   ]);
 
@@ -363,6 +421,129 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
     }
   }, [ui.removeDialog, removeMember, toast]);
 
+  // Invitations filter & revoke handlers
+  const setInviteFilterSearch = useCallback((q: string) => {
+    dispatch(actions.setInviteFilterSearch(q));
+  }, []);
+
+  const setInviteFilterStatus = useCallback((status: string) => {
+    dispatch(actions.setInviteFilterStatus(status));
+  }, []);
+
+  const setInviteFilterPage = useCallback((p: number) => {
+    dispatch(actions.setInviteFilterPage(p));
+  }, []);
+
+  const revokeInvitation = useCallback(
+    async (invitationId: string, email: string) => {
+      dispatch(actions.setRevokingInvitation(invitationId));
+      try {
+        await revokeOrgInvitation(invitationId).unwrap();
+        toast.success(`Revoked invitation for ${email}.`);
+      } catch (err) {
+        toast.error(queryErrorMessage(err, "Failed to revoke invitation."));
+      } finally {
+        dispatch(actions.setRevokingInvitation(null));
+      }
+    },
+    [revokeOrgInvitation, toast],
+  );
+
+  // Custom Roles handlers (Max 5 slots)
+  const openCustomRoleModal = useCallback(
+    (role?: OrgCustomRoleRecord | null) => {
+      dispatch(actions.openCustomRoleModal(role));
+    },
+    [],
+  );
+
+  const closeCustomRoleModal = useCallback(() => {
+    dispatch(actions.closeCustomRoleModal());
+  }, []);
+
+  const setCustomRoleName = useCallback((name: string) => {
+    dispatch(actions.setCustomRoleName(name));
+  }, []);
+
+  const setCustomRoleDescription = useCallback((desc: string) => {
+    dispatch(actions.setCustomRoleDescription(desc));
+  }, []);
+
+  const setCustomRoleSlot = useCallback((slot: number) => {
+    dispatch(actions.setCustomRoleSlot(slot));
+  }, []);
+
+  const toggleCustomRolePermission = useCallback((perm: string) => {
+    dispatch(actions.toggleCustomRolePermission(perm));
+  }, []);
+
+  const setCustomRoleDefault = useCallback((isDefault: boolean) => {
+    dispatch(actions.setCustomRoleDefault(isDefault));
+  }, []);
+
+  const dismissCustomRoleError = useCallback(() => {
+    dispatch(actions.setCustomRoleError(null));
+  }, []);
+
+  const saveCustomRole = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const d = ui.customRoleDialog;
+      if (!d.name.trim()) {
+        dispatch(actions.setCustomRoleError("Role name is required."));
+        return;
+      }
+
+      dispatch(actions.setSavingCustomRole(true));
+      dispatch(actions.setCustomRoleError(null));
+
+      try {
+        if (d.editing) {
+          await updateOrgCustomRole({
+            roleId: d.editing.id,
+            body: {
+              name: d.name.trim(),
+              description: d.description.trim() || undefined,
+              permissions: d.permissions,
+              isDefault: d.isDefault,
+            },
+          }).unwrap();
+          toast.success(`Custom role "${d.name.trim()}" updated.`);
+        } else {
+          await createOrgCustomRole({
+            name: d.name.trim(),
+            description: d.description.trim() || undefined,
+            slotNumber: d.slotNumber,
+            permissions: d.permissions,
+            isDefault: d.isDefault,
+          }).unwrap();
+          toast.success(
+            `Custom role "${d.name.trim()}" created in Slot ${d.slotNumber}.`,
+          );
+        }
+        dispatch(actions.closeCustomRoleModal());
+      } catch (err) {
+        const msg = queryErrorMessage(err, "Failed to save custom role.");
+        dispatch(actions.setCustomRoleError(msg));
+      } finally {
+        dispatch(actions.setSavingCustomRole(false));
+      }
+    },
+    [ui.customRoleDialog, createOrgCustomRole, updateOrgCustomRole, toast],
+  );
+
+  const deleteCustomRole = useCallback(
+    async (roleId: string, name: string) => {
+      try {
+        await deleteOrgCustomRole(roleId).unwrap();
+        toast.success(`Custom role "${name}" removed.`);
+      } catch (err) {
+        toast.error(queryErrorMessage(err, "Failed to delete custom role."));
+      }
+    },
+    [deleteOrgCustomRole, toast],
+  );
+
   const state: UsersState = useMemo(
     () => ({
       ...ui,
@@ -381,6 +562,7 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
       onlineUserIds,
       currentUser,
       canManageTeam,
+      customRoles,
     }),
     [
       ui,
@@ -399,6 +581,7 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
       onlineUserIds,
       currentUser,
       canManageTeam,
+      customRoles,
     ],
   );
 
@@ -406,6 +589,7 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
     () => ({
       state,
       dispatch,
+      setActiveTab,
       refresh,
       dismissError,
       setSearch,
@@ -428,15 +612,31 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
       openSettingsDialog,
       closeSettingsDialog,
       setSettingsRole,
+      setSettingsCustomRole,
       setSettingsStatus,
       saveSettings,
       dismissSettingsError,
       openRemoveDialog,
       closeRemoveDialog,
       confirmRemove,
+      setInviteFilterSearch,
+      setInviteFilterStatus,
+      setInviteFilterPage,
+      revokeInvitation,
+      openCustomRoleModal,
+      closeCustomRoleModal,
+      setCustomRoleName,
+      setCustomRoleDescription,
+      setCustomRoleSlot,
+      toggleCustomRolePermission,
+      setCustomRoleDefault,
+      dismissCustomRoleError,
+      saveCustomRole,
+      deleteCustomRole,
     }),
     [
       state,
+      setActiveTab,
       refresh,
       dismissError,
       setSearch,
@@ -459,12 +659,27 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
       openSettingsDialog,
       closeSettingsDialog,
       setSettingsRole,
+      setSettingsCustomRole,
       setSettingsStatus,
       saveSettings,
       dismissSettingsError,
       openRemoveDialog,
       closeRemoveDialog,
       confirmRemove,
+      setInviteFilterSearch,
+      setInviteFilterStatus,
+      setInviteFilterPage,
+      revokeInvitation,
+      openCustomRoleModal,
+      closeCustomRoleModal,
+      setCustomRoleName,
+      setCustomRoleDescription,
+      setCustomRoleSlot,
+      toggleCustomRolePermission,
+      setCustomRoleDefault,
+      dismissCustomRoleError,
+      saveCustomRole,
+      deleteCustomRole,
     ],
   );
 
@@ -473,10 +688,9 @@ export function UsersProvider({ children }: { children: React.ReactNode }) {
       {children}
     </UsersContext.Provider>
   );
-}
+};
 
 export * from "@/features/users/context/hooks";
 export * from "@/features/users/context/action";
 export * from "@/features/users/context/reducer";
 export * from "@/features/users/context/api";
-

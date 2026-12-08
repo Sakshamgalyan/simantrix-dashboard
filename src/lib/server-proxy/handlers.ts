@@ -36,6 +36,9 @@ export async function handleProxy(
       .split("/")
       .filter(Boolean);
   }
+  if (path.some((seg) => seg === "." || seg === "..")) {
+    return jsonError(400, "Invalid path");
+  }
   const joinedPath = path.map(encodeURIComponent).join("/");
   const isAuthPath = path[0] === "auth";
   const isRefresh = request.method === "POST" && joinedPath === "auth/refresh";
@@ -89,8 +92,8 @@ export async function handleProxy(
   });
   forwardHeaders.set(
     "x-forwarded-for",
-    request.headers.get("x-forwarded-for") ||
-      request.headers.get("x-real-ip") ||
+    request.headers.get("x-real-ip")?.trim() ||
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "127.0.0.1",
   );
   forwardHeaders.set(
@@ -132,7 +135,10 @@ export async function handleProxy(
       cache: "no-store",
       redirect: "manual",
       // signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      signal: request.signal,
+      signal: AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      ]),
     });
   };
 

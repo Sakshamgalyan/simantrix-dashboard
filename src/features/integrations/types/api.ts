@@ -22,7 +22,53 @@ export interface GitHubOrgIntegrationResponse {
   id: string;
   organizationId: string;
   allowedRepoUrls: string[];
+  webhookSecretConfigured?: boolean;
+  webhookSecretLast4?: string | null;
   webhookSecret: string;
   isActive: boolean;
   createdAt: string;
+}
+
+export interface OrgWebhookItem {
+  id: string;
+  name: string;
+  targetUrl: string;
+  secretMask: string;
+  events: string[];
+  isActive: boolean;
+  lastTriggeredAt: string | null;
+  lastStatusCode: number | null;
+  failureCount: number;
+  deliveriesCount?: number;
+  createdAt: string;
+}
+
+export interface CreateWebhookResponse {
+  webhook: OrgWebhookItem;
+  signingSecret?: string;
+}
+
+export interface WebhookDeliveryLogItem {
+  id: string;
+  webhookId: string;
+  event: string;
+  responseStatus: number | null;
+  responseBody: string | null;
+  durationMs: number | null;
+  success: boolean;
+  errorMessage: string | null;
+  createdAt: string;
+}
+
+export interface OrgIntegrationConnectionItem {
+  provider: string;
+  displayName: string;
+  description: string;
+  status: "CONNECTED" | "CONFIGURED" | "DISCONNECTED" | "ERROR" | string;
+  isEnabled: boolean;
+  config: Record<string, string>;
+  hasCredentials: boolean;
+  lastHealthCheckAt: string | null;
+  lastError: string | null;
+  updatedAt: string | null;
 }

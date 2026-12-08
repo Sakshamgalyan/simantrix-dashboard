@@ -1,7 +1,7 @@
 "use client";
 
-import DepartmentsPage from "@/features/departments/page";
+import { DepartmentsPage } from "@/features/departments/page";
 
-export default function OrganizationDepartmentsRoutePage() {
-  return <DepartmentsPage />;
-}
+const OrganizationDepartmentsRoutePage = () => <DepartmentsPage />;
+
+export default OrganizationDepartmentsRoutePage;

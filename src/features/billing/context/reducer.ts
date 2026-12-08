@@ -1,11 +1,14 @@
 import type { BillingState, BillingAction } from "@/features/billing/types";
 
 export const initialBillingState: BillingState = {
-  tab: "INVOICES",
+  tab: "PLANS",
   page: 1,
 };
 
-export function billingReducer(state: BillingState, action: BillingAction): BillingState {
+export const billingReducer = (
+  state: BillingState,
+  action: BillingAction,
+): BillingState => {
   switch (action.type) {
     case "SET_TAB":
       return { ...state, tab: action.payload, page: 1 };
@@ -14,4 +17,4 @@ export function billingReducer(state: BillingState, action: BillingAction): Bill
     default:
       return state;
   }
-}
+};

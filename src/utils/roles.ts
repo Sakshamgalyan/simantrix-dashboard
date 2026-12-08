@@ -128,6 +128,13 @@ export const ORG_LEADS: readonly OrgRole[] = [
   "HR",
 ];
 export const ORG_HR: readonly OrgRole[] = ["OWNER", "ADMIN", "HR"];
+export const ORG_ALL: readonly OrgRole[] = [
+  "OWNER",
+  "ADMIN",
+  "MANAGER",
+  "HR",
+  "MEMBER",
+];
 
 /** The caller's role in their organization, or null without one. */
 export function getOrgRole(

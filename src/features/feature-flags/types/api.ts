@@ -32,3 +32,49 @@ export interface ImportDefaultsResponse {
   imported: number;
   featureKeys: string[];
 }
+
+export interface FeatureOrgLookup {
+  id: string;
+  name: string;
+  slug: string;
+  planTier: string;
+  status: string;
+}
+
+export interface FeatureOrgOverrideRow {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: string;
+  planTier: string;
+  isGranted: boolean | null;
+  isBlocked: boolean;
+  customLimit: number | null;
+  notes: string | null;
+  expiresAt: string | null;
+  updatedAt: string;
+}
+
+export interface FeatureAddonSubscriberRow {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  planTier: string;
+  monthlyPrice: number;
+  currency: string;
+  currentPeriodEnd: string;
+}
+
+export interface FeatureOverridesResponse {
+  featureKey: string;
+  overrides: FeatureOrgOverrideRow[];
+  activeAddons: FeatureAddonSubscriberRow[];
+}
+
+export interface UpsertFeatureOverrideRequest {
+  isGranted: boolean | null;
+  isBlocked: boolean;
+  customLimit: number | null;
+  notes?: string;
+  expiresAt: string | null;
+}

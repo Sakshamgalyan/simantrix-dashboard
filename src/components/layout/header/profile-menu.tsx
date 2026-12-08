@@ -238,7 +238,7 @@ export const ProfileMenu: React.FC = () => {
         router.push("/organization/security");
         break;
       case "org-billing":
-        router.push("/organization/subscription");
+        router.push("/organization/billing?tab=plans");
         break;
       default:
         router.push(`/${id}`);

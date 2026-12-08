@@ -1,7 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import SubscriptionPage from "@/features/subscription/page";
+const OrganizationSubscriptionRedirectPage = () => {
+  redirect("/organization/billing?tab=plans");
+};
 
-export default function OrganizationSubscriptionRoutePage() {
-  return <SubscriptionPage />;
-}
+export default OrganizationSubscriptionRedirectPage;

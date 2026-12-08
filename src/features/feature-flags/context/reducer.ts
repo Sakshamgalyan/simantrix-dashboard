@@ -1,5 +1,8 @@
 import { ALL_CATEGORIES } from "@/features/feature-flags/common/constants";
-import type { FeatureFlagsAction, FeatureFlagsUiState } from "@/features/feature-flags/types";
+import type {
+  FeatureFlagsAction,
+  FeatureFlagsUiState,
+} from "@/features/feature-flags/types";
 
 export const initialFeatureFlagsState: FeatureFlagsUiState = {
   refreshing: false,
@@ -9,6 +12,11 @@ export const initialFeatureFlagsState: FeatureFlagsUiState = {
   submitting: false,
   togglingKey: null,
   importing: false,
+  overrideOrgId: "",
+  overrideMode: "GRANT",
+  overrideCustomLimit: "",
+  overrideNotes: "",
+  overrideExpiresAt: "",
 };
 
 /** UI state only: the catalog comes from the RTK Query cache. */
@@ -38,7 +46,32 @@ export const featureFlagsReducer = (
     case "SET_IMPORTING":
       return { ...state, importing: action.payload };
 
+    case "SET_OVERRIDE_ORG_ID":
+      return { ...state, overrideOrgId: action.payload };
+
+    case "SET_OVERRIDE_MODE":
+      return { ...state, overrideMode: action.payload };
+
+    case "SET_OVERRIDE_CUSTOM_LIMIT":
+      return { ...state, overrideCustomLimit: action.payload };
+
+    case "SET_OVERRIDE_NOTES":
+      return { ...state, overrideNotes: action.payload };
+
+    case "SET_OVERRIDE_EXPIRES_AT":
+      return { ...state, overrideExpiresAt: action.payload };
+
+    case "RESET_OVERRIDE_FORM":
+      return {
+        ...state,
+        overrideOrgId: "",
+        overrideMode: "GRANT",
+        overrideCustomLimit: "",
+        overrideNotes: "",
+        overrideExpiresAt: "",
+      };
+
     default:
       return state;
   }
-}
+};

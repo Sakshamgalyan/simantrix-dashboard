@@ -11,8 +11,85 @@ export interface TeamMemberRecord {
   role: OrgRole;
   department: string | null;
   status: string;
+  customRoleId?: string | null;
+  customRoleName?: string | null;
+  customRoleSlot?: number | null;
   joinedAt: string;
 }
+
+export interface OrgInvitationRecord {
+  id: string;
+  email: string;
+  role: OrgRole;
+  department: string | null;
+  status: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED";
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface OrgCustomRoleRecord {
+  id: string;
+  organizationId: string;
+  name: string;
+  description: string | null;
+  slotNumber: number;
+  permissions: string[];
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+  _count?: {
+    members: number;
+  };
+}
+
+export interface CreateCustomRoleRequest {
+  name: string;
+  description?: string;
+  slotNumber: number;
+  permissions: string[];
+  isDefault?: boolean;
+}
+
+export interface UpdateCustomRoleRequest {
+  name?: string;
+  description?: string;
+  permissions?: string[];
+  isDefault?: boolean;
+}
+
+export const WORKSPACE_PERMISSION_GROUPS = [
+  {
+    group: "Offices & Spaces",
+    permissions: [
+      { key: "workspace:read", label: "Enter virtual office" },
+      { key: "room:create", label: "Create & configure rooms" },
+      { key: "room:lock", label: "Lock private rooms" },
+    ],
+  },
+  {
+    group: "Meetings & Spatial Audio",
+    permissions: [
+      { key: "meetings:host", label: "Host video meetings" },
+      { key: "meetings:record", label: "Record & archive sessions" },
+      { key: "ai:assist", label: "Trigger AI meeting scribes" },
+    ],
+  },
+  {
+    group: "Projects & Delivery",
+    permissions: [
+      { key: "projects:read", label: "View boards & issues" },
+      { key: "projects:write", label: "Create & transition issues" },
+      { key: "sprints:manage", label: "Start & complete sprints" },
+    ],
+  },
+  {
+    group: "Administration & HRMS",
+    permissions: [
+      { key: "members:invite", label: "Invite teammates" },
+      { key: "hrms:view", label: "View HRMS attendance & leave" },
+    ],
+  },
+] as const;
 
 export interface InviteMemberRequest {
   email: string;
@@ -40,6 +117,7 @@ export interface AddMemberResponse {
 export const ROLE_OPTIONS: DropdownOption[] = [
   { value: "ADMIN", label: "Admin" },
   { value: "MANAGER", label: "Manager" },
+  { value: "HR", label: "HR" },
   { value: "MEMBER", label: "Member" },
   { value: "VIEWER", label: "Viewer" },
 ];
@@ -49,6 +127,7 @@ export const ROLE_FILTER_OPTIONS: DropdownOption[] = [
   { value: "OWNER", label: "Owner" },
   { value: "ADMIN", label: "Admin" },
   { value: "MANAGER", label: "Manager" },
+  { value: "HR", label: "HR" },
   { value: "MEMBER", label: "Member" },
   { value: "VIEWER", label: "Viewer" },
 ];
@@ -61,7 +140,10 @@ export const STATUS_FILTER_OPTIONS: DropdownOption[] = [
 
 export const INVITE_ROLE_OPTIONS: DropdownOption[] = [
   { value: "MEMBER", label: "Member" },
+  { value: "MANAGER", label: "Manager" },
+  { value: "HR", label: "HR" },
   { value: "ADMIN", label: "Admin" },
+  { value: "VIEWER", label: "Viewer" },
 ];
 
 export const DEPARTMENT_OPTIONS: DropdownOption[] = [

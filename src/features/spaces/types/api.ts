@@ -8,6 +8,13 @@ export type RoomType =
   | "CABIN"
   | "CAFETERIA";
 
+export interface RoomZoneBounds {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
 export interface OrgRoomItem {
   id: string;
   name: string;
@@ -16,6 +23,12 @@ export interface OrgRoomItem {
   occupantCount: number;
   isPrivate: boolean;
   allowedRoleIds?: string[];
+  zoneBounds?: RoomZoneBounds | null;
+  zoneId?: string | null;
+  departmentId?: string | null;
+  equipment?: string[];
+  isActive?: boolean;
+  isBookable?: boolean;
   officeId: string;
   createdAt: string;
 }
@@ -26,6 +39,12 @@ export interface CreateRoomPayload {
   capacity?: number;
   isPrivate?: boolean;
   allowedRoleIds?: string[];
+  zoneId?: string;
+  departmentId?: string;
+  equipment?: string[];
+  zoneBounds?: RoomZoneBounds;
+  isActive?: boolean;
+  isBookable?: boolean;
 }
 
 export interface UpdateRoomPayload {
@@ -34,6 +53,50 @@ export interface UpdateRoomPayload {
   capacity?: number;
   isPrivate?: boolean;
   allowedRoleIds?: string[];
+  zoneId?: string | null;
+  departmentId?: string | null;
+  equipment?: string[];
+  zoneBounds?: RoomZoneBounds | null;
+  isActive?: boolean;
+  isBookable?: boolean;
+}
+
+export interface OfficeZoneItem {
+  id: string;
+  officeId: string;
+  name: string;
+  zoneType: string;
+  description?: string | null;
+  departmentId?: string | null;
+  capacity: number;
+  bounds?: RoomZoneBounds | null;
+  isRestricted: boolean;
+  allowedRoles?: string[] | null;
+  isActive: boolean;
+  isDraft: boolean;
+  _count?: { rooms: number };
+}
+
+export interface OfficeWorldRevisionItem {
+  id: string;
+  version: number;
+  status: string;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface OfficeWorldState {
+  id: string;
+  name: string;
+  mapAssetKey: string;
+  maxCapacity: number;
+  publishedVersion: number;
+  publishedAt?: string | null;
+  layoutSettings?: Record<string, unknown> | null;
+  draftLayoutSettings?: Record<string, unknown> | null;
+  zones: OfficeZoneItem[];
+  rooms: OrgRoomItem[];
+  revisions: OfficeWorldRevisionItem[];
 }
 
 export interface OfficeLayoutSettings {

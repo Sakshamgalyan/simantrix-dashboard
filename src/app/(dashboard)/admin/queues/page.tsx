@@ -1,10 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import QueuesPage from "@/features/queues/page";
-
-const AdminQueuesPage = () => {
-  return <QueuesPage />;
+const AdminQueuesRedirectPage = () => {
+  redirect("/admin/ecosystem?tab=queues");
 };
 
-export default AdminQueuesPage;
-
+export default AdminQueuesRedirectPage;

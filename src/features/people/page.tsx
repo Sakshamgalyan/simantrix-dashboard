@@ -1,12 +1,14 @@
 "use client";
 
 import React from "react";
-import { PeopleAdminProvider } from "./context";
-import { PeopleContent } from "./components/people-content";
+import { PeopleAdminProvider } from "@/features/people/context";
+import { PeopleContent } from "@/features/people/components/people-content";
 
-export const PeoplePage = () => {
+export const PeoplePage: React.FC<{ initialTab?: string }> = ({
+  initialTab,
+}) => {
   return (
-    <PeopleAdminProvider>
+    <PeopleAdminProvider initialTab={initialTab}>
       <PeopleContent />
     </PeopleAdminProvider>
   );

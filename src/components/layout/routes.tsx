@@ -12,7 +12,6 @@ import {
   Building2,
   Code2,
   Target,
-  Rocket,
   Globe,
   DollarSign,
   TrendingUp,
@@ -23,12 +22,15 @@ import {
   Laptop,
   Activity,
   Radio,
+  FolderKanban,
+  CalendarHeart,
   type LucideIcon,
 } from "lucide-react";
 import {
   ORG_ADMINS,
   ORG_LEADS,
   ORG_HR,
+  ORG_ALL,
   type OrgRole,
   type Permission,
 } from "@/utils/roles";
@@ -161,9 +163,9 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
   },
   {
     path: "admin/ecosystem",
-    label: "Ecosystem Health",
+    label: "Infrastructure & Ops",
     description:
-      "Service status, uptime telemetry, database connectivity and dependencies.",
+      "Microservice health, live WebSocket gateway, and BullMQ background queues.",
     icon: Activity,
     group: "Infrastructure",
     scope: "admin",
@@ -178,6 +180,7 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
     group: "Infrastructure",
     scope: "admin",
     permission: "ecosystem:view",
+    hideInSidebar: true,
   },
   {
     path: "admin/queues",
@@ -188,6 +191,7 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
     group: "Infrastructure",
     scope: "admin",
     permission: "ecosystem:view",
+    hideInSidebar: true,
   },
   {
     path: "admin/audit-logs",
@@ -213,9 +217,9 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
   // ── Workspace Console ─────────────────────────────────────────────────────
   {
     path: "organization/users",
-    label: "Team Members",
+    label: "Team & Access",
     description:
-      "Directory of members, invitations, department assignments, and access roles.",
+      "Members, invitations, department assignments, and 5-slot custom workspace roles.",
     icon: Users,
     group: "Directory",
     scope: "workspace",
@@ -225,17 +229,37 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
     path: "organization/people",
     label: "People & HRMS",
     description:
-      "Workforce management, attendance tracking, leave requests, and payroll runs.",
+      "Workforce management, attendance, leave approvals, payroll runs, OKRs, and ATS.",
     icon: Users,
+    group: "Directory",
+    scope: "workspace",
+    orgRoles: ORG_ALL,
+  },
+  {
+    path: "organization/holidays",
+    label: "Holidays & Broadcasts",
+    description:
+      "Configure company holidays synced with virtual office attendance and broadcast announcements to all members.",
+    icon: CalendarHeart,
     group: "Directory",
     scope: "workspace",
     orgRoles: ORG_HR,
   },
   {
+    path: "organization/projects",
+    label: "Projects & Sprints",
+    description:
+      "Cross-project portfolio, active sprints, issue boards, and team velocity.",
+    icon: FolderKanban,
+    group: "Workplace",
+    scope: "workspace",
+    orgRoles: ORG_LEADS,
+  },
+  {
     path: "organization/spaces",
     label: "Spaces & Zones",
     description:
-      "Custom floor plans, meeting room configurations and spatial layouts.",
+      "Custom floor plans, 2D spatial zone map, meeting rooms and occupancy.",
     icon: Boxes,
     group: "Workplace",
     scope: "workspace",
@@ -250,16 +274,17 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
     group: "Directory",
     scope: "workspace",
     orgRoles: ORG_LEADS,
+    hideInSidebar: true,
   },
   {
     path: "organization/ai-assistants",
     label: "AI Assistants",
     description:
-      "Context bots, document indexing, and generative workspace assistants.",
+      "Live workspace AI assistant chat, RBAC context tools, and custom assistant studio.",
     icon: Bot,
     group: "Workplace",
     scope: "workspace",
-    orgRoles: ORG_ADMINS,
+    orgRoles: ORG_ALL,
   },
   {
     path: "organization/features",
@@ -290,12 +315,13 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
     group: "Billing",
     scope: "workspace",
     orgRoles: ORG_ADMINS,
+    hideInSidebar: true,
   },
   {
     path: "organization/billing",
-    label: "Invoices & Receipts",
+    label: "Billing & Plans",
     description:
-      "Downloadable tax invoices, GST receipts, and payment method settings.",
+      "Subscription tier, seat allocation, GST tax invoices, and Razorpay payments.",
     icon: Receipt,
     group: "Billing",
     scope: "workspace",

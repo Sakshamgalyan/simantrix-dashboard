@@ -1,19 +1,22 @@
 "use client";
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useReducer,
-} from "react";
+import React, { createContext, useCallback, useMemo, useReducer } from "react";
 import { useToast } from "@galyan/ui";
 import { POLL_INTERVAL_MS, queryErrorMessage } from "@/store";
-import type { AddSettingFormValues, EditSettingFormValues } from "@/features/admin-settings/types/forms";
+import type {
+  AddSettingFormValues,
+  EditSettingFormValues,
+} from "@/features/admin-settings/types/forms";
 import type { PlatformSetting } from "@/features/admin-settings/types/api";
 import type { SettingsPageContextType } from "@/features/admin-settings/types/context";
-import type { CategoryTab, SettingsPageState } from "@/features/admin-settings/types/state";
-import { initialSettingsState, settingsReducer } from "@/features/admin-settings/context/reducer";
+import type {
+  CategoryTab,
+  SettingsPageState,
+} from "@/features/admin-settings/types/state";
+import {
+  initialSettingsState,
+  settingsReducer,
+} from "@/features/admin-settings/context/reducer";
 import * as actions from "@/features/admin-settings/context/action";
 import {
   useCreatePlatformSettingMutation,
@@ -22,9 +25,9 @@ import {
   useUpdatePlatformSettingMutation,
 } from "@/features/admin-settings/context/api";
 
-export const SettingsPageContext = createContext<SettingsPageContextType | undefined>(
-  undefined,
-);
+export const SettingsPageContext = createContext<
+  SettingsPageContextType | undefined
+>(undefined);
 
 export const SettingsPageProvider = ({
   children,
@@ -61,7 +64,14 @@ export const SettingsPageProvider = ({
         ? new Date(query.fulfilledTimeStamp).toISOString()
         : null,
     };
-  }, [ui, query.data, query.error, query.isLoading, query.isFetching, query.fulfilledTimeStamp]);
+  }, [
+    ui,
+    query.data,
+    query.error,
+    query.isLoading,
+    query.isFetching,
+    query.fulfilledTimeStamp,
+  ]);
 
   const load = useCallback(async () => {
     await refetch();
@@ -98,9 +108,7 @@ export const SettingsPageProvider = ({
         );
         return true;
       } catch (err) {
-        toast.error(
-          queryErrorMessage(err, `Could not save ${setting.label}.`),
-        );
+        toast.error(queryErrorMessage(err, `Could not save ${setting.label}.`));
         return false;
       } finally {
         dispatch(actions.setSaving(setting.key, false));
@@ -140,7 +148,10 @@ export const SettingsPageProvider = ({
   const openEdit = useCallback((setting: PlatformSetting) => {
     dispatch(actions.setEditTarget(setting));
   }, []);
-  const closeEdit = useCallback(() => dispatch(actions.setEditTarget(null)), []);
+  const closeEdit = useCallback(
+    () => dispatch(actions.setEditTarget(null)),
+    [],
+  );
 
   const editTarget = state.editTarget;
   const updateDetails = useCallback(
@@ -240,4 +251,3 @@ export const SettingsPageProvider = ({
 };
 
 export * from "@/features/admin-settings/context/hooks";
-

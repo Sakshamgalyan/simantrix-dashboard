@@ -13,25 +13,47 @@ export type { UpdateOrgProfileRequest, UpdateOrgSettingsRequest };
  */
 export const orgSettingsApi = dashboardApi.injectEndpoints({
   endpoints: (build) => ({
-    /** The backend returns only `{ timezone, locale }`. */
+    /** The backend returns `{ timezone, locale, workingDays }`. */
     getOrgSettings: build.query<OrgSettings | null, void>({
       query: () => "/organizations/current/settings",
       providesTags: ["OrgSettings"],
     }),
 
     updateOrgSettings: build.mutation<void, UpdateOrgSettingsRequest>({
-      // The settings DTO accepts timezone and locale only (unknown fields are rejected with 400)
-      query: ({ timezone, locale }) => ({
+      // Sends timezone, locale, and synced workingDays (Unknown fields rejected by DTO whitelist)
+      query: ({ timezone, locale, workingDays }) => ({
         url: "/organizations/current/settings",
         method: "PATCH",
-        body: { timezone, locale },
+        body: {
+          timezone,
+          locale,
+          ...(Array.isArray(workingDays) ? { workingDays } : {}),
+        },
       }),
-      invalidatesTags: ["OrgSettings"],
+      invalidatesTags: ["OrgSettings", "Hrms"],
     }),
 
-    /** Updates the organization profile (or its status); callers refresh the auth session afterwards. */
+    /** Updates the organization profile; callers refresh the auth session afterwards. */
     updateOrgProfile: build.mutation<void, UpdateOrgProfileRequest>({
-      query: (body) => ({ url: "/organizations/current", method: "PATCH", body }),
+      query: (body) => ({
+        url: "/organizations/current",
+        method: "PATCH",
+        body,
+      }),
+    }),
+
+    /** Suspends or reactivates the organization (OWNER only). */
+    updateOrgStatus: build.mutation<void, { status: "ACTIVE" | "SUSPENDED" }>({
+      query: (body) => ({
+        url: "/organizations/current/status",
+        method: "PATCH",
+        body,
+      }),
+    }),
+
+    /** Permanently closes the organization and revokes access (OWNER only). */
+    deleteCurrentOrg: build.mutation<void, void>({
+      query: () => ({ url: "/organizations/current", method: "DELETE" }),
     }),
   }),
 });
@@ -40,4 +62,6 @@ export const {
   useGetOrgSettingsQuery,
   useUpdateOrgSettingsMutation,
   useUpdateOrgProfileMutation,
+  useUpdateOrgStatusMutation,
+  useDeleteCurrentOrgMutation,
 } = orgSettingsApi;

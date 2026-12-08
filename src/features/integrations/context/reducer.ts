@@ -5,6 +5,7 @@ export const initialIntegrationsState: IntegrationsState = {
   page: 1,
   isCreateOpen: false,
   keyName: "",
+  selectedScopes: ["analytics:read", "projects:read"],
   creating: false,
   newKeySecret: null,
   copiedKey: false,
@@ -14,11 +15,21 @@ export const initialIntegrationsState: IntegrationsState = {
   deleteRepoTarget: null,
   deletingRepo: false,
   showSecret: false,
+  rotatedGithubSecret: null,
   copiedWebhook: false,
   copiedSecret: false,
   confirmRotateOpen: false,
   rotatingSecret: false,
   activeTab: "all",
+  activeToolGuide: null,
+  webhookName: "",
+  webhookTargetUrl: "",
+  webhookEvents: ["MEMBER_ADDED", "PROJECT_MILESTONE_COMPLETED"],
+  newWebhookSecret: null,
+  selectedWebhookLogsId: null,
+  activeConnectionProvider: null,
+  connectionWebhookUrl: "",
+  connectionSecretToken: "",
 };
 
 export function integrationsReducer(
@@ -33,6 +44,7 @@ export function integrationsReducer(
         ...state,
         isCreateOpen: true,
         keyName: "",
+        selectedScopes: ["analytics:read", "projects:read"],
         newKeySecret: null,
         copiedKey: false,
         actionError: null,
@@ -57,6 +69,17 @@ export function integrationsReducer(
       };
     case "SET_KEY_NAME":
       return { ...state, keyName: action.payload };
+    case "TOGGLE_API_KEY_SCOPE": {
+      const exists = state.selectedScopes.includes(action.payload);
+      return {
+        ...state,
+        selectedScopes: exists
+          ? state.selectedScopes.filter((s) => s !== action.payload)
+          : [...state.selectedScopes, action.payload],
+      };
+    }
+    case "SET_ROTATED_GITHUB_SECRET":
+      return { ...state, rotatedGithubSecret: action.payload };
     case "SET_CREATING":
       return { ...state, creating: action.payload };
     case "SET_NEW_KEY_SECRET":
@@ -85,6 +108,36 @@ export function integrationsReducer(
       return { ...state, rotatingSecret: action.payload };
     case "SET_ACTIVE_TAB":
       return { ...state, activeTab: action.payload };
+    case "SET_ACTIVE_TOOL_GUIDE":
+      return { ...state, activeToolGuide: action.payload };
+    case "SET_WEBHOOK_NAME":
+      return { ...state, webhookName: action.payload };
+    case "SET_WEBHOOK_TARGET_URL":
+      return { ...state, webhookTargetUrl: action.payload };
+    case "TOGGLE_WEBHOOK_EVENT": {
+      const exists = state.webhookEvents.includes(action.payload);
+      return {
+        ...state,
+        webhookEvents: exists
+          ? state.webhookEvents.filter((e) => e !== action.payload)
+          : [...state.webhookEvents, action.payload],
+      };
+    }
+    case "SET_NEW_WEBHOOK_SECRET":
+      return { ...state, newWebhookSecret: action.payload };
+    case "SET_SELECTED_WEBHOOK_LOGS":
+      return { ...state, selectedWebhookLogsId: action.payload };
+    case "SET_ACTIVE_CONNECTION_PROVIDER":
+      return {
+        ...state,
+        activeConnectionProvider: action.payload,
+        connectionWebhookUrl: "",
+        connectionSecretToken: "",
+      };
+    case "SET_CONNECTION_CONFIG_URL":
+      return { ...state, connectionWebhookUrl: action.payload };
+    case "SET_CONNECTION_SECRET_TOKEN":
+      return { ...state, connectionSecretToken: action.payload };
     default:
       return state;
   }

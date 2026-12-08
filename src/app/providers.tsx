@@ -43,6 +43,7 @@ const ThemeRoleSync = () => {
           break;
         case "AUDITOR":
           targetRole = "blue";
+          break;
         case "USER":
           targetRole = "cyan";
           break;
@@ -76,7 +77,7 @@ const ThemeRoleSync = () => {
   }, [user, setRole]);
 
   return null;
-}
+};
 
 /**
  * App-wide providers shared by the auth page and the console SPA.
@@ -84,7 +85,12 @@ const ThemeRoleSync = () => {
  */
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
-    <ThemeProvider brand="simantrix" role="simantrix" defaultColorMode="light" storageKey={null}>
+    <ThemeProvider
+      brand="simantrix"
+      role="simantrix"
+      defaultColorMode="light"
+      storageKey="simantrix-dash-theme"
+    >
       <ToasterProvider position="top-right">
         <StoreProvider>
           <AuthProvider>

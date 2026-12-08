@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Banner, Button, Modal, Typography } from "@galyan/ui";
 
 export interface DeleteModalProps {

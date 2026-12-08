@@ -58,3 +58,31 @@ export interface RemoveSettingResult {
   key: string;
   resetToDefault: boolean;
 }
+
+export interface PlatformDiagnosticsHealth {
+  checkedAt: string;
+  durationMs: number;
+  services: {
+    platformPostgres: { status: "up" | "down" | "unknown"; latencyMs?: number };
+    workspacePostgres: {
+      status: "up" | "down" | "unknown";
+      latencyMs?: number;
+    };
+    redis: { status: "up" | "down" };
+    mongodb: { status: "up" | "down" | "unknown" };
+  };
+  integrations: {
+    smtpConfigured: boolean;
+    razorpayConfigured: boolean;
+    livekitConfigured: boolean;
+    aiProviders: {
+      openai: boolean;
+      anthropic: boolean;
+      gemini: boolean;
+    };
+  };
+  flags: {
+    maintenanceMode: boolean;
+    signupEnabled: boolean;
+  };
+}

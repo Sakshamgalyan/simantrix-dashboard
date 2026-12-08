@@ -46,14 +46,20 @@ export interface FeatureFlagsOverview {
   features: FeatureFlag[];
 }
 
+export type OverrideAccessMode = "GRANT" | "BLOCK" | "DEFAULT";
+
 export type FeatureDialog =
   | { kind: "create" }
   | { kind: "edit"; feature: FeatureFlag }
   | { kind: "delete"; feature: FeatureFlag }
+  | { kind: "overrides"; feature: FeatureFlag }
   | null;
 
 /** UI-only state kept in the reducer; the catalog lives in the RTK Query cache. */
-export type FeatureFlagsUiState = Omit<FeatureFlagsState, "overview" | "loadError">;
+export type FeatureFlagsUiState = Omit<
+  FeatureFlagsState,
+  "overview" | "loadError"
+>;
 
 /** What components read: the UI state composed with the cached catalog query. */
 export interface FeatureFlagsState {
@@ -69,4 +75,9 @@ export interface FeatureFlagsState {
   /** Feature whose default / global toggle is being saved. */
   togglingKey: string | null;
   importing: boolean;
+  overrideOrgId: string;
+  overrideMode: OverrideAccessMode;
+  overrideCustomLimit: string;
+  overrideNotes: string;
+  overrideExpiresAt: string;
 }

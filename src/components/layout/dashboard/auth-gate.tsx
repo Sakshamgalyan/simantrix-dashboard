@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner, Typography } from "@galyan/ui";
 import { useAuth } from "@/features/auth";
 import { DashboardShell } from "@/components/layout/dashboard/dashboard-shell";
 import { PortalGate } from "@/components/layout/dashboard/portal-gate";
 import { ServerErrorView } from "@/components/layout/common/server-error-view";
+
+const emptySubscribe = () => () => {};
 
 export const AuthGate = ({ children }: { children?: React.ReactNode }) => {
   const router = useRouter();
@@ -18,11 +20,11 @@ export const AuthGate = ({ children }: { children?: React.ReactNode }) => {
     backendError,
     retryConnection,
   } = useAuth();
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     // Only redirect to /auth if mounted, genuinely not loading, unauthenticated, AND backend is alive

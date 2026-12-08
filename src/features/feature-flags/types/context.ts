@@ -36,6 +36,7 @@ export interface FeatureFlagsContextType {
   openCreate: () => void;
   openEdit: (feature: FeatureFlag) => void;
   openDelete: (feature: FeatureFlag) => void;
+  openOverrides: (feature: FeatureFlag) => void;
   closeDialog: () => void;
 
   refresh: () => void;

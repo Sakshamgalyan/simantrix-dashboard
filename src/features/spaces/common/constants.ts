@@ -1,4 +1,3 @@
-import type React from "react";
 import {
   DoorOpen,
   LayoutGrid,
@@ -8,7 +7,6 @@ import {
   Headphones,
   Briefcase,
   Utensils,
-  Boxes,
   type LucideIcon,
 } from "lucide-react";
 import type { RoomType } from "../types/api";
@@ -122,35 +120,40 @@ export const OFFICE_THEMES: OfficeThemeOption[] = [
   {
     key: "default_office_map",
     name: "Corporate Blue Tech",
-    description: "Sleek glass partitions, polished navy terrazzo, and executive blue glow.",
+    description:
+      "Sleek glass partitions, polished navy terrazzo, and executive blue glow.",
     badge: "Corporate",
     accentColor: "#3b82f6",
   },
   {
     key: "cyberpunk_neon",
     name: "Cyberpunk Neon Synth",
-    description: "High-contrast dark synthwave with purple edge lighting and holographic grid.",
+    description:
+      "High-contrast dark synthwave with purple edge lighting and holographic grid.",
     badge: "High-Tech",
     accentColor: "#a855f7",
   },
   {
     key: "scandinavian_wood",
     name: "Scandinavian Timber",
-    description: "Warm cedar wood slats, natural daylighting, and indoor living greenery.",
+    description:
+      "Warm cedar wood slats, natural daylighting, and indoor living greenery.",
     badge: "Eco-Modern",
     accentColor: "#10b981",
   },
   {
     key: "minimalist_loft",
     name: "Industrial Minimalist",
-    description: "Polished concrete floor, matte black structural columns, and warm brass accents.",
+    description:
+      "Polished concrete floor, matte black structural columns, and warm brass accents.",
     badge: "Loft Studio",
     accentColor: "#f59e0b",
   },
   {
     key: "futuristic_glass",
     name: "Crystalline Atrium",
-    description: "Panoramic floating glass panels, sky reflections, and serene acoustic ambient.",
+    description:
+      "Panoramic floating glass panels, sky reflections, and serene acoustic ambient.",
     badge: "Next-Gen",
     accentColor: "#06b6d4",
   },

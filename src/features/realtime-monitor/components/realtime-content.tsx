@@ -2,8 +2,10 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { Banner } from "@galyan/ui";
+import { Banner, Button } from "@galyan/ui";
+import { Megaphone } from "lucide-react";
 import { useRealtimeMonitor } from "@/features/realtime-monitor/context";
+import { openBroadcastModalAction } from "@/features/realtime-monitor/context/action";
 import { useGetRealtimeGatewayStatsQuery } from "@/features/realtime-monitor/context/api";
 import { RealtimeHeader } from "@/features/realtime-monitor/components/realtime-header";
 import { RealtimeKPIs } from "@/features/realtime-monitor/components/realtime-kpis";
@@ -11,12 +13,19 @@ import { TopRoomsPanel } from "@/features/realtime-monitor/components/top-rooms-
 import { ConnectedSocketsTable } from "@/features/realtime-monitor/components/connected-sockets-table";
 
 const BroadcastModal = dynamic(
-  () => import("@/features/realtime-monitor/components/broadcast-modal").then((m) => m.BroadcastModal),
+  () =>
+    import("@/features/realtime-monitor/components/broadcast-modal").then(
+      (m) => m.BroadcastModal,
+    ),
   { ssr: false },
 );
 
-export const RealtimeContent = () => {
-  const { state } = useRealtimeMonitor();
+export const RealtimeContent = ({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) => {
+  const { state, dispatch } = useRealtimeMonitor();
   const { autoRefresh } = state;
 
   const {
@@ -29,8 +38,22 @@ export const RealtimeContent = () => {
 
   return (
     <div className="space-y-4">
-      {/* Header with Broadcast */}
-      <RealtimeHeader />
+      {!embedded ? (
+        <RealtimeHeader />
+      ) : (
+        <div className="flex items-center justify-end">
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={
+              <Megaphone className="size-3.5 text-[var(--gy-warning)]" />
+            }
+            onClick={() => dispatch(openBroadcastModalAction())}
+          >
+            Broadcast Alert
+          </Button>
+        </div>
+      )}
 
       {/* Disconnection Warning */}
       {error && (
@@ -58,4 +81,3 @@ export const RealtimeContent = () => {
     </div>
   );
 };
-

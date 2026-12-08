@@ -13,7 +13,13 @@ import {
   Dropdown,
   Typography,
 } from "@galyan/ui";
-import { Search, Trash2, Users, SlidersHorizontal, RotateCcw } from "lucide-react";
+import {
+  Search,
+  Trash2,
+  Users,
+  SlidersHorizontal,
+  RotateCcw,
+} from "lucide-react";
 import { tablePagination } from "@/features/common/pagination";
 import type { TeamMemberRecord } from "@/features/users/types/api";
 import {
@@ -47,9 +53,7 @@ export function UsersTable() {
   } = state;
 
   const hasFilters =
-    Boolean(search.trim()) ||
-    roleFilter !== "ALL" ||
-    statusFilter !== "ALL";
+    Boolean(search.trim()) || roleFilter !== "ALL" || statusFilter !== "ALL";
 
   const resetFilters = () => {
     setSearch("");
@@ -85,7 +89,12 @@ export function UsersTable() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <Typography variant="span" weight="semibold" textColor="var(--gy-text)" className="text-sm truncate">
+                <Typography
+                  variant="span"
+                  weight="semibold"
+                  textColor="var(--gy-text)"
+                  className="text-sm truncate"
+                >
                   {row.fullName || "Unnamed User"}
                 </Typography>
                 {isCurrent && (
@@ -94,7 +103,11 @@ export function UsersTable() {
                   </Chip>
                 )}
               </div>
-              <Typography variant="small" textColor="var(--gy-text-secondary)" className="truncate text-xs block">
+              <Typography
+                variant="small"
+                textColor="var(--gy-text-secondary)"
+                className="truncate text-xs block"
+              >
                 {row.email}
               </Typography>
             </div>
@@ -106,20 +119,27 @@ export function UsersTable() {
       key: "role",
       header: "Workspace role",
       accessor: (row) => (
-        <Chip
-          variant={
-            row.role === "OWNER"
-              ? "solid"
-              : row.role === "ADMIN"
-                ? "warning"
-                : row.role === "MANAGER"
-                  ? "primary"
-                  : "soft"
-          }
-          size="sm"
-        >
-          {row.role}
-        </Chip>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip
+            variant={
+              row.role === "OWNER"
+                ? "solid"
+                : row.role === "ADMIN"
+                  ? "warning"
+                  : row.role === "MANAGER"
+                    ? "primary"
+                    : "soft"
+            }
+            size="sm"
+          >
+            {row.role}
+          </Chip>
+          {row.customRoleName && (
+            <Chip variant="outline" size="xs">
+              Slot {row.customRoleSlot ?? "?"}: {row.customRoleName}
+            </Chip>
+          )}
+        </div>
       ),
     },
     {
@@ -163,7 +183,11 @@ export function UsersTable() {
       key: "joinedAt",
       header: "Member since",
       accessor: (row) => (
-        <Typography variant="small" textColor="var(--gy-text-secondary)" className="text-xs">
+        <Typography
+          variant="small"
+          textColor="var(--gy-text-secondary)"
+          className="text-xs"
+        >
           {new Date(row.joinedAt).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
@@ -183,7 +207,11 @@ export function UsersTable() {
 
         if (!canManageTeam || isCurrent || isMemberOwner) {
           return (
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               Protected
             </Typography>
           );
@@ -215,20 +243,35 @@ export function UsersTable() {
   ];
 
   return (
-    <Card variant="elevated" radius="xl" padding="md" className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs">
+    <Card
+      variant="elevated"
+      radius="xl"
+      padding="md"
+      className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs"
+    >
       <CardHeader className="border-b border-[var(--gy-border)] p-0 pb-3.5">
         <div className="flex w-full flex-col justify-between gap-3.5 lg:flex-row lg:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <Typography variant="h4" weight="semibold" textColor="var(--gy-text)" className="text-base tracking-tight">
+              <Typography
+                variant="h4"
+                weight="semibold"
+                textColor="var(--gy-text)"
+                className="text-base tracking-tight"
+              >
                 Team directory
               </Typography>
               <Chip variant="soft" size="xs">
                 {meta?.total ?? members.length} members
               </Chip>
             </div>
-            <Typography variant="small" textColor="var(--gy-text-secondary)" className="text-xs sm:text-sm">
-              Everyone in the organization with their workspace role and access status.
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-secondary)"
+              className="text-xs sm:text-sm"
+            >
+              Everyone in the organization with their workspace role and access
+              status.
             </Typography>
           </div>
 

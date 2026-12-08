@@ -36,7 +36,6 @@ import {
 } from "@/features/versioning/common/constants";
 import { useVersioningContext } from "@/features/versioning/context";
 import {
-  RELEASE_CHANNELS,
   RELEASE_STATUSES,
   type ChannelFilter,
   type ReleaseListItem,
@@ -208,7 +207,6 @@ export const ReleasesSection = () => {
   const {
     state,
     releases,
-    summary,
     canManage,
     setChannelFilter,
     setStatusFilter,
@@ -223,8 +221,6 @@ export const ReleasesSection = () => {
   React.useEffect(() => {
     setSearch(debouncedSearch);
   }, [debouncedSearch, setSearch]);
-
-  const desktopTotal = summary?.byApp?.DESKTOP ?? releases.length;
 
   const hasFilters =
     Boolean(state.search) ||
@@ -358,7 +354,8 @@ export const ReleasesSection = () => {
             textColor="var(--gy-text-secondary)"
             className="text-xs"
           >
-            Changelog, rollout progression, and build artifacts for the Simantrix Desktop application.
+            Changelog, rollout progression, and build artifacts for the
+            Simantrix Desktop application.
           </Typography>
         </div>
 
@@ -368,7 +365,9 @@ export const ReleasesSection = () => {
             <Input
               size="xs"
               placeholder="Search version, title..."
-              leftIcon={<Search className="size-3.5 text-[var(--gy-text-subtle)]" />}
+              leftIcon={
+                <Search className="size-3.5 text-[var(--gy-text-subtle)]" />
+              }
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               clearable={Boolean(searchInput)}
@@ -519,10 +518,7 @@ export const ReleasesSection = () => {
                     </div>
                   </div>
 
-                  <Chip
-                    size="xs"
-                    variant={STATUS_META[item.status].variant}
-                  >
+                  <Chip size="xs" variant={STATUS_META[item.status].variant}>
                     {STATUS_META[item.status].label}
                   </Chip>
                 </div>

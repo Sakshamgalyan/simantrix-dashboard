@@ -1,6 +1,13 @@
 import type { OrgRoomItem, RoomType, OrgOfficeConfig } from "../types/api";
 import type { SpacesAction } from "../types/actions";
 
+export const setViewModeAction = (
+  viewMode: "grid" | "floor",
+): SpacesAction => ({
+  type: "SET_VIEW_MODE",
+  payload: viewMode,
+});
+
 export const setSearchQueryAction = (query: string): SpacesAction => ({
   type: "SET_SEARCH_QUERY",
   payload: query,
@@ -71,7 +78,9 @@ export const setFormIsPrivateAction = (isPrivate: boolean): SpacesAction => ({
   payload: isPrivate,
 });
 
-export const openConfigModalAction = (office?: OrgOfficeConfig): SpacesAction => ({
+export const openConfigModalAction = (
+  office?: OrgOfficeConfig,
+): SpacesAction => ({
   type: "OPEN_CONFIG_MODAL",
   payload: office,
 });
@@ -95,7 +104,9 @@ export const setConfigMaxCapacityAction = (cap: number): SpacesAction => ({
   payload: cap,
 });
 
-export const setConfigDefaultDimensionAction = (dim: "3d" | "2d"): SpacesAction => ({
+export const setConfigDefaultDimensionAction = (
+  dim: "3d" | "2d",
+): SpacesAction => ({
   type: "SET_CONFIG_DEFAULT_DIMENSION",
   payload: dim,
 });
@@ -105,7 +116,9 @@ export const setConfigAllow2dModeAction = (allow: boolean): SpacesAction => ({
   payload: allow,
 });
 
-export const setConfigProximityRadiusAction = (radius: number): SpacesAction => ({
+export const setConfigProximityRadiusAction = (
+  radius: number,
+): SpacesAction => ({
   type: "SET_CONFIG_PROXIMITY_RADIUS",
   payload: radius,
 });
@@ -120,7 +133,9 @@ export const setConfigAmbientVolumeAction = (vol: number): SpacesAction => ({
   payload: vol,
 });
 
-export const setConfigCollisionPhysicsAction = (coll: boolean): SpacesAction => ({
+export const setConfigCollisionPhysicsAction = (
+  coll: boolean,
+): SpacesAction => ({
   type: "SET_CONFIG_COLLISION_PHYSICS",
   payload: coll,
 });
@@ -130,7 +145,9 @@ export const setConfigWelcomeMessageAction = (msg: string): SpacesAction => ({
   payload: msg,
 });
 
-export const setConfigEnableGuestAccessAction = (allow: boolean): SpacesAction => ({
+export const setConfigEnableGuestAccessAction = (
+  allow: boolean,
+): SpacesAction => ({
   type: "SET_CONFIG_ENABLE_GUEST_ACCESS",
   payload: allow,
 });

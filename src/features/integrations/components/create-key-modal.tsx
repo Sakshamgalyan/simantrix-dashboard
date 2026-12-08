@@ -8,33 +8,47 @@ import { CREATE_FORM_ID } from "@/features/integrations/common/constants";
 export interface CreateKeyModalProps {
   isOpen: boolean;
   keyName: string;
+  selectedScopes: string[];
   creating: boolean;
   newKeySecret: string | null;
   copiedKey: boolean;
   error?: string | null;
   onClose: () => void;
   onKeyNameChange: (name: string) => void;
+  onToggleScope: (scope: string) => void;
   onCreate: (e: React.FormEvent) => void;
   onCopyKey: () => void;
   onDismissError?: () => void;
 }
 
+const API_KEY_SCOPES = [
+  { key: "analytics:read", label: "Read Usage & Analytics" },
+  { key: "members:read", label: "Read Organization Directory" },
+  { key: "projects:read", label: "Read Projects & Sprints" },
+  { key: "projects:write", label: "Write Issues & Milestones" },
+  { key: "spaces:read", label: "Read Spaces & Rooms" },
+  { key: "hrms:read", label: "Read Non-Sensitive HRMS Meta" },
+  { key: "webhooks:write", label: "Manage Outbound Webhooks" },
+];
+
 export function CreateKeyModal({
   isOpen,
   keyName,
+  selectedScopes,
   creating,
   newKeySecret,
   copiedKey,
   error,
   onClose,
   onKeyNameChange,
+  onToggleScope,
   onCreate,
   onCopyKey,
   onDismissError,
 }: CreateKeyModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!keyName.trim() || creating) return;
+    if (!keyName.trim() || selectedScopes.length === 0 || creating) return;
     onCreate(e);
   };
 
@@ -75,9 +89,11 @@ export function CreateKeyModal({
               size="sm"
               isLoading={creating}
               loadingText="Generating..."
-              disabled={!keyName.trim() || creating}
+              disabled={
+                !keyName.trim() || selectedScopes.length === 0 || creating
+              }
               onClick={(e) => {
-                if (keyName.trim() && !creating) {
+                if (keyName.trim() && selectedScopes.length > 0 && !creating) {
                   handleSubmit(e);
                 }
               }}
@@ -131,13 +147,21 @@ export function CreateKeyModal({
                   {copiedKey ? "Copied" : "Copy"}
                 </Button>
               </div>
-              <Typography variant="small" className="text-xs text-[var(--gy-text-subtle)]">
-                Store this key securely in your backend environment variables or key vault.
+              <Typography
+                variant="small"
+                className="text-xs text-[var(--gy-text-subtle)]"
+              >
+                Store this key securely in your backend environment variables or
+                key vault.
               </Typography>
             </div>
           </div>
         ) : (
-          <form id={CREATE_FORM_ID} onSubmit={handleSubmit} className="space-y-4">
+          <form
+            id={CREATE_FORM_ID}
+            onSubmit={handleSubmit}
+            className="space-y-4"
+          >
             <Input
               id="create-api-key-name-input"
               name="keyName"
@@ -151,6 +175,40 @@ export function CreateKeyModal({
               autoComplete="off"
               helperText="Give your key a descriptive name to track its purpose in audit logs."
             />
+
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-[var(--gy-text-secondary)]">
+                Least-Privilege Permission Scopes (select at least one)
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {API_KEY_SCOPES.map((scope) => {
+                  const checked = selectedScopes.includes(scope.key);
+                  return (
+                    <label
+                      key={scope.key}
+                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs cursor-pointer transition-colors ${
+                        checked
+                          ? "border-[var(--gy-primary)] bg-[var(--gy-primary)]/5 text-[var(--gy-text)]"
+                          : "border-[var(--gy-border)] text-[var(--gy-text-secondary)]"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => onToggleScope(scope.key)}
+                        className="rounded border-[var(--gy-border)]"
+                      />
+                      <span className="truncate">
+                        {scope.label}{" "}
+                        <span className="font-mono text-[10px] text-[var(--gy-text-subtle)]">
+                          ({scope.key})
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
           </form>
         )}
       </div>

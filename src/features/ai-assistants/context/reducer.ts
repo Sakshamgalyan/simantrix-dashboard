@@ -1,11 +1,13 @@
-import type { AiAssistantsState } from "../types/state";
-import type { AiAssistantsAction } from "../types/actions";
+import type { AiAssistantsState } from "@/features/ai-assistants/types/state";
+import type { AiAssistantsAction } from "@/features/ai-assistants/types/actions";
 
 export function aiAssistantsReducer(
   state: AiAssistantsState,
   action: AiAssistantsAction,
 ): AiAssistantsState {
   switch (action.type) {
+    case "SET_ACTIVE_TAB":
+      return { ...state, activeTab: action.payload };
     case "SET_SEARCH_QUERY":
       return { ...state, searchQuery: action.payload };
 
@@ -25,7 +27,8 @@ export function aiAssistantsReducer(
         formArchetype: "CUSTOM",
         formDescription: "",
         formModel: "gpt-4o",
-        formSystemPrompt: "You are an intelligent workspace bot in the virtual office.",
+        formSystemPrompt:
+          "You are an intelligent workspace bot in the virtual office.",
         formAutoJoin: false,
         formAssignedRoomIds: [],
       };
@@ -86,6 +89,38 @@ export function aiAssistantsReducer(
 
     case "SET_FORM_ASSIGNED_ROOMS":
       return { ...state, formAssignedRoomIds: action.payload };
+
+    case "SET_SELECTED_CONVERSATION":
+      return {
+        ...state,
+        selectedConversationId: action.payload,
+        chatError: null,
+      };
+
+    case "SET_SELECTED_ASSISTANT":
+      return { ...state, selectedAssistantId: action.payload };
+
+    case "SET_SELECTED_PROVIDER":
+      return { ...state, selectedProvider: action.payload };
+
+    case "TOGGLE_CONTEXT_SCOPE": {
+      const exists = state.selectedScopes.includes(action.payload);
+      return {
+        ...state,
+        selectedScopes: exists
+          ? state.selectedScopes.filter((s) => s !== action.payload)
+          : [...state.selectedScopes, action.payload],
+      };
+    }
+
+    case "SET_DRAFT_PROMPT":
+      return { ...state, draftPrompt: action.payload };
+
+    case "SET_PENDING_USER_PROMPT":
+      return { ...state, pendingUserPrompt: action.payload };
+
+    case "SET_CHAT_ERROR":
+      return { ...state, chatError: action.payload };
 
     default:
       return state;

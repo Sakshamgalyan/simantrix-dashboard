@@ -1,6 +1,10 @@
-import type { EcosystemAction, EcosystemState } from "@/features/ecosystem/context/types";
+import type {
+  EcosystemAction,
+  EcosystemState,
+} from "@/features/ecosystem/context/types";
 
 export const initialEcosystemState: EcosystemState = {
+  activeTab: "mesh",
   searchQuery: "",
   statusFilter: "ALL",
   selectedService: null,
@@ -17,6 +21,9 @@ export const ecosystemReducer = (
   action: EcosystemAction,
 ): EcosystemState => {
   switch (action.type) {
+    case "SET_ACTIVE_TAB":
+      return { ...state, activeTab: action.payload };
+
     case "SET_SEARCH_QUERY":
       return { ...state, searchQuery: action.payload };
 
@@ -61,4 +68,4 @@ export const ecosystemReducer = (
     default:
       return state;
   }
-}
+};

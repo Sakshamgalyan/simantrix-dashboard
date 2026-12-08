@@ -16,9 +16,12 @@ export const CreateNotificationDialog: React.FC = () => {
     const formData = new FormData(e.currentTarget);
     const title = (formData.get("title") as string)?.trim();
     const body = (formData.get("body") as string)?.trim();
-    const category = (formData.get("category") as NotificationCategory) || "system";
-    const actionLabel = (formData.get("actionLabel") as string)?.trim() || undefined;
-    const actionUrl = (formData.get("actionUrl") as string)?.trim() || undefined;
+    const category =
+      (formData.get("category") as NotificationCategory) || "system";
+    const actionLabel =
+      (formData.get("actionLabel") as string)?.trim() || undefined;
+    const actionUrl =
+      (formData.get("actionUrl") as string)?.trim() || undefined;
 
     if (!title || !body) return;
 
@@ -27,7 +30,7 @@ export const CreateNotificationDialog: React.FC = () => {
         title,
         body,
         category,
-        type: `admin_${category}_alert`,
+        type: category === "workspace" ? "HOLIDAY_NOTICE" : "ORG_ANNOUNCEMENT",
         actionLabel,
         actionUrl,
       });
@@ -44,8 +47,8 @@ export const CreateNotificationDialog: React.FC = () => {
       size="md"
       variant="glassmorphic"
       icon={<BellPlus className="size-5 text-[var(--gy-primary)]" />}
-      title="Dispatch Real-Time Alert"
-      subtitle="Broadcast a real-time persistent notification across all connected user devices and sessions via Socket.IO."
+      title="Broadcast Alert to Organization"
+      subtitle="Send a real-time persistent notification across all active organization members in Dashboard & Virtual Office."
     >
       <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 pt-1">
         <div>
@@ -115,7 +118,8 @@ export const CreateNotificationDialog: React.FC = () => {
         <div className="flex items-center gap-2 rounded-xl border border-[var(--gy-primary)]/20 bg-[var(--gy-primary)]/5 p-3 text-[11px] text-[var(--gy-text-secondary)]">
           <Radio className="size-4 shrink-0 text-[var(--gy-primary)] animate-pulse" />
           <Typography variant="span" className="text-[11px]">
-            This alert will be instantly saved to MongoDB and pushed live to active clients via WebSocket room channels.
+            This alert will be instantly saved to MongoDB and pushed live to
+            active clients via WebSocket room channels.
           </Typography>
         </div>
 

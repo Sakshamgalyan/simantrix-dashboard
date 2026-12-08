@@ -3,7 +3,7 @@
 import React from "react";
 import { KpiCard } from "@/components/layout/common/kpi-card";
 import { formatNumber } from "@/utils/format";
-import { CalendarClock, CheckCircle2, Gauge, Laptop, Undo2 } from "lucide-react";
+import { CalendarClock, Gauge, Laptop, Undo2 } from "lucide-react";
 import { useVersioningContext } from "@/features/versioning/context";
 
 export const VersioningKpis = () => {
@@ -26,7 +26,11 @@ export const VersioningKpis = () => {
       <KpiCard
         label="Production Stable Release"
         value={stableRelease ? `v${stableRelease.version}` : "None Live"}
-        caption={stableRelease ? "Desktop Live Channel · 100% rollout" : "no live desktop release"}
+        caption={
+          stableRelease
+            ? "Desktop Live Channel · 100% rollout"
+            : "no live desktop release"
+        }
         icon={<Laptop className="size-4" />}
         tone="success"
       />

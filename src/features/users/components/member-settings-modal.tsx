@@ -12,13 +12,15 @@ export function MemberSettingsModal() {
     state,
     closeSettingsDialog,
     setSettingsRole,
+    setSettingsCustomRole,
     setSettingsStatus,
     saveSettings,
     dismissSettingsError,
   } = useUsersContext();
 
-  const { settingsDialog } = state;
-  const { member, role, status, isSaving, error } = settingsDialog;
+  const { settingsDialog, customRoles } = state;
+  const { member, role, customRoleId, status, isSaving, error } =
+    settingsDialog;
 
   if (!member) return null;
 
@@ -75,7 +77,12 @@ export function MemberSettingsModal() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <Typography variant="span" weight="semibold" textColor="var(--gy-text)" className="truncate text-sm">
+              <Typography
+                variant="span"
+                weight="semibold"
+                textColor="var(--gy-text)"
+                className="truncate text-sm"
+              >
                 {member.fullName || "Unnamed User"}
               </Typography>
               <Chip
@@ -85,16 +92,28 @@ export function MemberSettingsModal() {
                 {member.status}
               </Chip>
             </div>
-            <Typography variant="small" textColor="var(--gy-text-secondary)" className="truncate text-xs block">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-secondary)"
+              className="truncate text-xs block"
+            >
               {member.email}
             </Typography>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               {member.department && (
-                <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+                <Typography
+                  variant="small"
+                  textColor="var(--gy-text-subtle)"
+                  className="text-xs"
+                >
                   Dept: {member.department}
                 </Typography>
               )}
-              <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+              <Typography
+                variant="small"
+                textColor="var(--gy-text-subtle)"
+                className="text-xs"
+              >
                 Joined{" "}
                 {new Date(member.joinedAt).toLocaleDateString(undefined, {
                   month: "short",
@@ -108,7 +127,12 @@ export function MemberSettingsModal() {
 
         {/* Status Setting */}
         <div className="space-y-2">
-          <Typography variant="label" weight="semibold" textColor="var(--gy-text-secondary)" className="text-xs tracking-wider uppercase block">
+          <Typography
+            variant="label"
+            weight="semibold"
+            textColor="var(--gy-text-secondary)"
+            className="text-xs tracking-wider uppercase block"
+          >
             Account Status
           </Typography>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -122,7 +146,12 @@ export function MemberSettingsModal() {
               }`}
             >
               <div className="flex w-full items-center justify-between">
-                <Typography variant="span" weight="semibold" textColor="var(--gy-text)" className="text-sm">
+                <Typography
+                  variant="span"
+                  weight="semibold"
+                  textColor="var(--gy-text)"
+                  className="text-sm"
+                >
                   Active
                 </Typography>
                 <PlayCircle
@@ -133,7 +162,11 @@ export function MemberSettingsModal() {
                   }`}
                 />
               </div>
-              <Typography variant="small" textColor="var(--gy-text-secondary)" className="text-xs">
+              <Typography
+                variant="small"
+                textColor="var(--gy-text-secondary)"
+                className="text-xs"
+              >
                 Normal access granted to workplace, chat, and voice
               </Typography>
             </button>
@@ -148,7 +181,12 @@ export function MemberSettingsModal() {
               }`}
             >
               <div className="flex w-full items-center justify-between">
-                <Typography variant="span" weight="semibold" textColor="var(--gy-text)" className="text-sm">
+                <Typography
+                  variant="span"
+                  weight="semibold"
+                  textColor="var(--gy-text)"
+                  className="text-sm"
+                >
                   Suspended
                 </Typography>
                 <Ban
@@ -159,7 +197,11 @@ export function MemberSettingsModal() {
                   }`}
                 />
               </div>
-              <Typography variant="small" textColor="var(--gy-text-secondary)" className="text-xs">
+              <Typography
+                variant="small"
+                textColor="var(--gy-text-secondary)"
+                className="text-xs"
+              >
                 Temporarily revoke workplace login &amp; credentials
               </Typography>
             </button>
@@ -168,7 +210,12 @@ export function MemberSettingsModal() {
 
         {/* Role Setting */}
         <div className="space-y-2">
-          <Typography variant="label" weight="semibold" textColor="var(--gy-text-secondary)" className="text-xs tracking-wider uppercase block">
+          <Typography
+            variant="label"
+            weight="semibold"
+            textColor="var(--gy-text-secondary)"
+            className="text-xs tracking-wider uppercase block"
+          >
             Workspace Role
           </Typography>
           <Dropdown
@@ -176,7 +223,11 @@ export function MemberSettingsModal() {
             value={role}
             onChange={(val) => setSettingsRole(val as OrgRole)}
           />
-          <Typography variant="small" textColor="var(--gy-text-secondary)" className="text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-secondary)"
+            className="text-xs block"
+          >
             {role === "ADMIN" &&
               "Admin: Full organization and team management privileges."}
             {role === "MANAGER" &&
@@ -185,6 +236,37 @@ export function MemberSettingsModal() {
               "Member: Standard digital workplace access with presence and voice."}
             {role === "VIEWER" &&
               "Viewer: Read-only access to workplace feeds and boards."}
+          </Typography>
+        </div>
+
+        {/* Custom Workspace Role (DB2 5-Slot RBAC) */}
+        <div className="space-y-2">
+          <Typography
+            variant="label"
+            weight="semibold"
+            textColor="var(--gy-text-secondary)"
+            className="text-xs tracking-wider uppercase block"
+          >
+            Custom Workspace Role (5-Slot RBAC)
+          </Typography>
+          <Dropdown
+            options={[
+              { value: "", label: "None (Use base workspace role)" },
+              ...customRoles.map((cr) => ({
+                value: cr.id,
+                label: `Slot ${cr.slotNumber} · ${cr.name}`,
+              })),
+            ]}
+            value={customRoleId}
+            onChange={(val) => setSettingsCustomRole(val)}
+          />
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-secondary)"
+            className="text-xs block"
+          >
+            Optional fine-grained role governing virtual room access and module
+            permissions.
           </Typography>
         </div>
       </div>

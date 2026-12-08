@@ -3,7 +3,6 @@
 import React, {
   createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useReducer,
@@ -31,7 +30,10 @@ import type {
   WaitlistEntry,
   WaitlistFilters,
 } from "@/features/leads/types";
-import { initialLeadsState, leadsReducer } from "@/features/leads/context/reducer";
+import {
+  initialLeadsState,
+  leadsReducer,
+} from "@/features/leads/context/reducer";
 import * as actions from "@/features/leads/context/action";
 import {
   downloadLeadsCsv,
@@ -54,9 +56,14 @@ import {
   useUpdateLeadMutation,
 } from "@/features/leads/context/api";
 
-export const LeadsContext = createContext<LeadsContextType | undefined>(undefined);
+export const LeadsContext = createContext<LeadsContextType | undefined>(
+  undefined,
+);
 
-const POLL = { pollingInterval: POLL_INTERVAL_MS, skipPollingIfUnfocused: true } as const;
+const POLL = {
+  pollingInterval: POLL_INTERVAL_MS,
+  skipPollingIfUnfocused: true,
+} as const;
 /** Assignees and plan prices rarely change: served from cache, never polled. */
 const LOOKUP = { refetchOnMountOrArgChange: false } as const;
 
@@ -84,10 +91,19 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
   // prices only while a lead is open, assignees only where an owner picker shows.
 
   const listArgs = useMemo(() => leadsQuery(filters), [filters]);
-  const waitlistArgs = useMemo(() => waitlistQuery(waitlistFilters), [waitlistFilters]);
+  const waitlistArgs = useMemo(
+    () => waitlistQuery(waitlistFilters),
+    [waitlistFilters],
+  );
   const summaryQuery = useGetLeadsSummaryQuery(undefined, POLL);
-  const listQuery = useGetLeadsQuery(listArgs, { ...POLL, skip: tab !== "pipeline" });
-  const waitlistQueryState = useGetWaitlistQuery(waitlistArgs, { ...POLL, skip: tab !== "waitlist" });
+  const listQuery = useGetLeadsQuery(listArgs, {
+    ...POLL,
+    skip: tab !== "pipeline",
+  });
+  const waitlistQueryState = useGetWaitlistQuery(waitlistArgs, {
+    ...POLL,
+    skip: tab !== "waitlist",
+  });
   const detailQuery = useGetLeadQuery(detailId ?? skipToken, POLL);
   const timelineQuery = useGetLeadActivitiesQuery(
     detailId ? { id: detailId, page: timelinePage } : skipToken,
@@ -125,20 +141,31 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
       items: page?.data ?? [],
       meta: page?.meta ?? null,
       // Old rows stay up while another page/filter loads; skeleton only when there's nothing to show
-      listLoading: listQuery.isFetching && !listQuery.currentData && !page?.data.length,
-      listError: listQuery.error ? queryErrorMessage(listQuery.error, "Couldn't load leads.") : null,
+      listLoading:
+        listQuery.isFetching && !listQuery.currentData && !page?.data.length,
+      listError: listQuery.error
+        ? queryErrorMessage(listQuery.error, "Couldn't load leads.")
+        : null,
       assignees: assigneesQuery.data ?? NO_ASSIGNEES,
       plans: plansQuery.data ?? NO_PLANS,
       waitlist,
       waitlistMeta: waitlistPage?.meta ?? null,
       // Old rows stay up while another page/filter loads
-      waitlistLoading: waitlistQueryState.isFetching && !waitlistQueryState.currentData && !waitlist.length,
+      waitlistLoading:
+        waitlistQueryState.isFetching &&
+        !waitlistQueryState.currentData &&
+        !waitlist.length,
       waitlistError: waitlistQueryState.error
-        ? queryErrorMessage(waitlistQueryState.error, "Couldn't load the waitlist.")
+        ? queryErrorMessage(
+            waitlistQueryState.error,
+            "Couldn't load the waitlist.",
+          )
         : null,
       // Drop selections that are no longer on the page
       selectedWaitlistIds: waitlistPage
-        ? ui.selectedWaitlistIds.filter((id) => waitlist.some((w) => w.id === id))
+        ? ui.selectedWaitlistIds.filter((id) =>
+            waitlist.some((w) => w.id === id),
+          )
         : ui.selectedWaitlistIds,
       timeline: {
         items: timeline?.data ?? NO_ACTIVITIES,
@@ -146,7 +173,10 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
         loading: !timeline && timelineQuery.isFetching,
         error:
           !timeline && timelineQuery.error
-            ? queryErrorMessage(timelineQuery.error, "Couldn't load the timeline.")
+            ? queryErrorMessage(
+                timelineQuery.error,
+                "Couldn't load the timeline.",
+              )
             : null,
       },
       detail: detailId
@@ -156,7 +186,10 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
             loading: !lead && detailQuery.isFetching,
             error:
               !lead && detailQuery.error
-                ? queryErrorMessage(detailQuery.error, "Couldn't load this lead.")
+                ? queryErrorMessage(
+                    detailQuery.error,
+                    "Couldn't load this lead.",
+                  )
                 : null,
           }
         : null,
@@ -200,9 +233,15 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
     (f: Partial<Omit<LeadsFilters, "page">>) => dispatch(actions.setFilters(f)),
     [],
   );
-  const setSearchInput = useCallback((v: string) => dispatch(actions.setSearchInput(v)), []);
+  const setSearchInput = useCallback(
+    (v: string) => dispatch(actions.setSearchInput(v)),
+    [],
+  );
   const setPage = useCallback((p: number) => dispatch(actions.setPage(p)), []);
-  const setDialog = useCallback((d: DetailDialog) => dispatch(actions.setDialog(d)), []);
+  const setDialog = useCallback(
+    (d: DetailDialog) => dispatch(actions.setDialog(d)),
+    [],
+  );
   const setWaitlistSelection = useCallback(
     (ids: string[]) => dispatch(actions.setWaitlistSelection(ids)),
     [],
@@ -215,8 +254,14 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
     (v: string) => dispatch(actions.setWaitlistSearchInput(v)),
     [],
   );
-  const setWaitlistPage = useCallback((p: number) => dispatch(actions.setWaitlistPage(p)), []);
-  const setTimelinePage = useCallback((p: number) => dispatch(actions.setTimelinePage(p)), []);
+  const setWaitlistPage = useCallback(
+    (p: number) => dispatch(actions.setWaitlistPage(p)),
+    [],
+  );
+  const setTimelinePage = useCallback(
+    (p: number) => dispatch(actions.setTimelinePage(p)),
+    [],
+  );
 
   const refetchSummary = summaryQuery.refetch;
   const refetchList = listQuery.refetch;
@@ -242,7 +287,10 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [filters, toast]);
 
-  const openDetail = useCallback((id: string) => dispatch(actions.openDetail(id)), []);
+  const openDetail = useCallback(
+    (id: string) => dispatch(actions.openDetail(id)),
+    [],
+  );
   const closeDetail = useCallback(() => dispatch(actions.closeDetail()), []);
 
   // ── Mutations on the open lead ────────────────────────────────────────────
@@ -285,7 +333,9 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
     (values: LeadActivityFormValues) =>
       mutate(
         (id) => logActivityMutation({ id, values }).unwrap(),
-        values.type === "NOTE" ? "Note added." : `${values.type === "CALL" ? "Call" : "Meeting"} logged.`,
+        values.type === "NOTE"
+          ? "Note added."
+          : `${values.type === "CALL" ? "Call" : "Meeting"} logged.`,
         "Couldn't save that.",
       ),
     [mutate, logActivityMutation],
@@ -330,8 +380,11 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
   const setQuoteStatus = useCallback(
     (quoteId: string, status: QuoteStatus) =>
       mutate(
-        (leadId) => setQuoteStatusMutation({ quoteId, leadId, status }).unwrap(),
-        status === "ACCEPTED" ? "Quote accepted — lead marked won." : "Quote updated.",
+        (leadId) =>
+          setQuoteStatusMutation({ quoteId, leadId, status }).unwrap(),
+        status === "ACCEPTED"
+          ? "Quote accepted — lead marked won."
+          : "Quote updated.",
         "Couldn't update the quote.",
       ),
     [mutate, setQuoteStatusMutation],
@@ -365,7 +418,9 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
       dispatch(actions.setWaitlistSelection([]));
       return true;
     } catch (err) {
-      toast.error(queryErrorMessage(err, "Couldn't invite the selected people."));
+      toast.error(
+        queryErrorMessage(err, "Couldn't invite the selected people."),
+      );
       return false;
     }
   }, [selectedWaitlistIds, inviteWaitlistMutation, toast]);
@@ -428,7 +483,9 @@ export const LeadsProvider = ({ children }: { children: React.ReactNode }) => {
     ],
   );
 
-  return <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>;
+  return (
+    <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>
+  );
 };
 
 export * from "@/features/leads/context/hooks";

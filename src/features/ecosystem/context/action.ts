@@ -1,17 +1,33 @@
-import type { EcosystemAction, PingResult } from "./types";
-import type { EcosystemService, ServiceFilter } from "../types";
+import type {
+  EcosystemAction,
+  PingResult,
+} from "@/features/ecosystem/context/types";
+import type {
+  EcosystemService,
+  InfraHubTab,
+  ServiceFilter,
+} from "@/features/ecosystem/types";
+
+export const setActiveTabAction = (tab: InfraHubTab): EcosystemAction => ({
+  type: "SET_ACTIVE_TAB",
+  payload: tab,
+});
 
 export const setSearchQueryAction = (query: string): EcosystemAction => ({
   type: "SET_SEARCH_QUERY",
   payload: query,
 });
 
-export const setStatusFilterAction = (filter: ServiceFilter): EcosystemAction => ({
+export const setStatusFilterAction = (
+  filter: ServiceFilter,
+): EcosystemAction => ({
   type: "SET_STATUS_FILTER",
   payload: filter,
 });
 
-export const openDetailModalAction = (service: EcosystemService): EcosystemAction => ({
+export const openDetailModalAction = (
+  service: EcosystemService,
+): EcosystemAction => ({
   type: "OPEN_DETAIL_MODAL",
   payload: service,
 });
@@ -24,7 +40,9 @@ export const toggleAutoRefreshAction = (): EcosystemAction => ({
   type: "TOGGLE_AUTO_REFRESH",
 });
 
-export const setAutoRefreshIntervalAction = (seconds: number): EcosystemAction => ({
+export const setAutoRefreshIntervalAction = (
+  seconds: number,
+): EcosystemAction => ({
   type: "SET_AUTO_REFRESH_INTERVAL",
   payload: seconds,
 });

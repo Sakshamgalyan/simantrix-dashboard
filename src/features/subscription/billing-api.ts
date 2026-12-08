@@ -17,6 +17,33 @@ import {
 } from "@/features/subscription/context/api";
 
 /** GET /finance/current/billing (organization OWNER / ADMIN): the billing summary. */
+export interface BillingQuotas {
+  maxMembers: number;
+  maxRooms: number;
+  maxSpaces: number;
+  maxWorkspaces: number;
+  monthlyAiTokenLimit: number;
+  aiTokensUsedThisMonth: number;
+  taxId?: string | null;
+}
+
+export interface BillingActiveAddon {
+  id: string;
+  featureKey: string;
+  monthlyPrice: number;
+  currency: string;
+  currentPeriodEnd: string;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface BillingAvailableAddon {
+  featureKey: string;
+  name: string;
+  description: string;
+  category: string;
+  addonPriceMonthly: number;
+}
+
 export interface MyBilling {
   /** The organization's plan (used when there is no subscription) */
   planTier: PlanTier;
@@ -27,9 +54,13 @@ export interface MyBilling {
     amount: number;
     currency: string;
     currentPeriodEnd: string;
+    cancelAtPeriodEnd?: boolean;
     isActivePaid: boolean;
   } | null;
   seats: { purchased: number; used: number };
+  quotas?: BillingQuotas | null;
+  activeAddons?: BillingActiveAddon[];
+  availableAddons?: BillingAvailableAddon[];
   invoices: { count: number; paidTotal: number; currency: string };
 }
 
@@ -65,13 +96,38 @@ export interface MyPaymentRow {
 export type MyInvoicesResponse = Paginated<InvoiceRow>;
 export type MyPaymentsResponse = Paginated<MyPaymentRow>;
 
-export type CheckoutPurpose = "PLAN" | "SEATS";
+export type CheckoutPurpose = "PLAN" | "SEATS" | "ADDON_PURCHASE";
 
 export interface CheckoutRequest {
   purpose: CheckoutPurpose;
   planTier?: PlanTier;
   billingCycle?: BillingCycle;
+  featureKey?: string;
+  featureName?: string;
   seats: number;
+}
+
+export interface UpgradePreviewRequest {
+  planTier: PlanTier;
+  billingCycle: BillingCycle;
+  seats: number;
+}
+
+export interface UpgradePreviewResponse {
+  currentPlanTier: PlanTier;
+  targetPlanTier: PlanTier;
+  billingCycle: BillingCycle;
+  seats: number;
+  changeType: "UPGRADE" | "DOWNGRADE" | "RENEWAL_OR_CYCLE_CHANGE";
+  remainingDays: number;
+  currentPeriodEnd: string | null;
+  unusedCredit: number;
+  newPlanSubtotal: number;
+  netSubtotal: number;
+  taxPercent: number;
+  tax: number;
+  totalDueNow: number;
+  currency: string;
 }
 
 export interface CheckoutQuote {

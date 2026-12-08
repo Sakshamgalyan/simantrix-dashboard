@@ -1,6 +1,9 @@
 import type { TabItem } from "@galyan/ui";
 
-export const INVOICE_CHIP: Record<string, "success" | "warning" | "danger" | "neutral"> = {
+export const INVOICE_CHIP: Record<
+  string,
+  "success" | "warning" | "danger" | "neutral"
+> = {
   PAID: "success",
   PENDING: "warning",
   FAILED: "danger",
@@ -8,6 +11,7 @@ export const INVOICE_CHIP: Record<string, "success" | "warning" | "danger" | "ne
 };
 
 export const BILLING_TABS: TabItem[] = [
-  { id: "INVOICES", label: "Invoices" },
-  { id: "PAYMENTS", label: "Payment history" },
+  { id: "PLANS", label: "Plan & Seats" },
+  { id: "INVOICES", label: "Tax Invoices" },
+  { id: "PAYMENTS", label: "Payment History" },
 ];

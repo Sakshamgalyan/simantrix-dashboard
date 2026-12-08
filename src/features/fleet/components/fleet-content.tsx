@@ -46,9 +46,9 @@ import {
   useRevokeFleetSessionMutation,
 } from "../context/api";
 import type { ClientFilterType } from "../types/state";
-import type { OrgFleetSession } from "../types/api";
 
-const ICON_TILE = "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
+const ICON_TILE =
+  "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
 
 export const FleetContent = () => {
   const { isOwner, isAdmin, user } = useAuth();
@@ -56,7 +56,13 @@ export const FleetContent = () => {
   const { toast } = useToast();
 
   const { state, dispatch } = useFleet();
-  const { searchQuery, clientTypeFilter, actionError, revokingSession, isRevoking } = state;
+  const {
+    searchQuery,
+    clientTypeFilter,
+    actionError,
+    revokingSession,
+    isRevoking,
+  } = state;
 
   const debouncedSearch = useDebounce(searchQuery, 250);
 
@@ -65,7 +71,10 @@ export const FleetContent = () => {
   const [revokeSession] = useRevokeFleetSessionMutation();
 
   const loadError = fleetQuery.error
-    ? queryErrorMessage(fleetQuery.error, "Failed to load active fleet sessions.")
+    ? queryErrorMessage(
+        fleetQuery.error,
+        "Failed to load active fleet sessions.",
+      )
     : null;
   const error = actionError ?? loadError;
 
@@ -79,7 +88,13 @@ export const FleetContent = () => {
         const matchesDevice = session.deviceName.toLowerCase().includes(q);
         const matchesOs = session.os.toLowerCase().includes(q);
         const matchesIp = session.ipAddress.toLowerCase().includes(q);
-        if (!matchesUser && !matchesEmail && !matchesDevice && !matchesOs && !matchesIp) {
+        if (
+          !matchesUser &&
+          !matchesEmail &&
+          !matchesDevice &&
+          !matchesOs &&
+          !matchesIp
+        ) {
           return false;
         }
       }
@@ -94,13 +109,28 @@ export const FleetContent = () => {
 
   // Statistics calculation
   const totalSessions = rawSessions.length;
-  const desktopSessionsCount = rawSessions.filter((s) => s.clientType === "DESKTOP" || s.isDesktopApp).length;
-  const browserSessionsCount = rawSessions.filter((s) => s.clientType === "BROWSER").length;
-  const mobileSessionsCount = rawSessions.filter((s) => s.clientType === "MOBILE").length;
+  const desktopSessionsCount = rawSessions.filter(
+    (s) => s.clientType === "DESKTOP" || s.isDesktopApp,
+  ).length;
+  const browserSessionsCount = rawSessions.filter(
+    (s) => s.clientType === "BROWSER",
+  ).length;
+  const mobileSessionsCount = rawSessions.filter(
+    (s) => s.clientType === "MOBILE",
+  ).length;
 
-  const desktopRatio = totalSessions > 0 ? Math.round((desktopSessionsCount / totalSessions) * 100) : 0;
-  const browserRatio = totalSessions > 0 ? Math.round((browserSessionsCount / totalSessions) * 100) : 0;
-  const mobileRatio = totalSessions > 0 ? Math.round((mobileSessionsCount / totalSessions) * 100) : 0;
+  const desktopRatio =
+    totalSessions > 0
+      ? Math.round((desktopSessionsCount / totalSessions) * 100)
+      : 0;
+  const browserRatio =
+    totalSessions > 0
+      ? Math.round((browserSessionsCount / totalSessions) * 100)
+      : 0;
+  const mobileRatio =
+    totalSessions > 0
+      ? Math.round((mobileSessionsCount / totalSessions) * 100)
+      : 0;
 
   const handleConfirmRevoke = useCallback(async () => {
     if (!revokingSession) return;
@@ -108,7 +138,7 @@ export const FleetContent = () => {
     try {
       await revokeSession(revokingSession.id).unwrap();
       toast.success(
-        `Session on '${revokingSession.deviceName}' for ${revokingSession.fullName} was revoked.`
+        `Session on '${revokingSession.deviceName}' for ${revokingSession.fullName} was revoked.`,
       );
       dispatch(closeRevokeModalAction());
     } catch (err) {
@@ -166,7 +196,9 @@ export const FleetContent = () => {
               textColor="var(--gy-text-secondary)"
               className="max-w-2xl text-xs sm:text-sm leading-relaxed"
             >
-              Monitor registered Simantrix Electron desktop apps, active browser instances, client operating systems, and terminate remote access in real time.
+              Monitor registered Simantrix Electron desktop apps, active browser
+              instances, client operating systems, and terminate remote access
+              in real time.
             </Typography>
           </div>
 
@@ -174,7 +206,11 @@ export const FleetContent = () => {
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<RotateCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />}
+              leftIcon={
+                <RotateCw
+                  className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+                />
+              }
               disabled={isFetching}
               onClick={() => void refetch()}
               className="flex-1 sm:flex-initial"
@@ -214,22 +250,37 @@ export const FleetContent = () => {
             >
               Total Sessions
             </Typography>
-            <div className={`${ICON_TILE} bg-[var(--gy-primary)]/10 text-[var(--gy-primary)]`}>
+            <div
+              className={`${ICON_TILE} bg-[var(--gy-primary)]/10 text-[var(--gy-primary)]`}
+            >
               <Activity className="size-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--gy-text)]">
-              {isLoading ? <Skeleton className="h-6 w-12" /> : <AnimatedNumber value={totalSessions} />}
+              {isLoading ? (
+                <Skeleton className="h-6 w-12" />
+              ) : (
+                <AnimatedNumber value={totalSessions} />
+              )}
             </div>
             <Chip variant="soft" size="xs">
               Live
             </Chip>
           </div>
           <div className="mt-2.5">
-            <ProgressBar progress={100} variant="primary" size="sm" showLabel={false} />
+            <ProgressBar
+              progress={100}
+              variant="primary"
+              size="sm"
+              showLabel={false}
+            />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block truncate">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block truncate"
+          >
             Concurrent connected tokens
           </Typography>
         </Card>
@@ -250,15 +301,25 @@ export const FleetContent = () => {
             >
               Desktop Electron Apps
             </Typography>
-            <div className={`${ICON_TILE} bg-[var(--gy-info,#3b82f6)]/10 text-[var(--gy-info,#3b82f6)]`}>
+            <div
+              className={`${ICON_TILE} bg-[var(--gy-info,#3b82f6)]/10 text-[var(--gy-info,#3b82f6)]`}
+            >
               <AppWindow className="size-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--gy-info,#3b82f6)]">
-              {isLoading ? <Skeleton className="h-6 w-12" /> : <AnimatedNumber value={desktopSessionsCount} />}
+              {isLoading ? (
+                <Skeleton className="h-6 w-12" />
+              ) : (
+                <AnimatedNumber value={desktopSessionsCount} />
+              )}
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               ({desktopRatio}%)
             </Typography>
           </div>
@@ -268,7 +329,11 @@ export const FleetContent = () => {
               style={{ width: `${desktopRatio}%` }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block truncate">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block truncate"
+          >
             Simantrix native client apps
           </Typography>
         </Card>
@@ -289,15 +354,25 @@ export const FleetContent = () => {
             >
               Web Browsers
             </Typography>
-            <div className={`${ICON_TILE} bg-[var(--gy-warning)]/10 text-[var(--gy-warning)]`}>
+            <div
+              className={`${ICON_TILE} bg-[var(--gy-warning)]/10 text-[var(--gy-warning)]`}
+            >
               <Globe className="size-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--gy-warning)]">
-              {isLoading ? <Skeleton className="h-6 w-12" /> : <AnimatedNumber value={browserSessionsCount} />}
+              {isLoading ? (
+                <Skeleton className="h-6 w-12" />
+              ) : (
+                <AnimatedNumber value={browserSessionsCount} />
+              )}
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               ({browserRatio}%)
             </Typography>
           </div>
@@ -307,7 +382,11 @@ export const FleetContent = () => {
               style={{ width: `${browserRatio}%` }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block truncate">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block truncate"
+          >
             Chrome, Edge, Safari, Firefox
           </Typography>
         </Card>
@@ -328,15 +407,25 @@ export const FleetContent = () => {
             >
               Mobile Clients
             </Typography>
-            <div className={`${ICON_TILE} bg-[var(--gy-success)]/10 text-[var(--gy-success)]`}>
+            <div
+              className={`${ICON_TILE} bg-[var(--gy-success)]/10 text-[var(--gy-success)]`}
+            >
               <Smartphone className="size-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--gy-success)]">
-              {isLoading ? <Skeleton className="h-6 w-12" /> : <AnimatedNumber value={mobileSessionsCount} />}
+              {isLoading ? (
+                <Skeleton className="h-6 w-12" />
+              ) : (
+                <AnimatedNumber value={mobileSessionsCount} />
+              )}
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               ({mobileRatio}%)
             </Typography>
           </div>
@@ -346,7 +435,11 @@ export const FleetContent = () => {
               style={{ width: `${mobileRatio}%` }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block truncate">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block truncate"
+          >
             iOS and Android browsers
           </Typography>
         </Card>
@@ -374,8 +467,16 @@ export const FleetContent = () => {
             {(
               [
                 { id: "ALL", label: "All Sessions", count: totalSessions },
-                { id: "DESKTOP", label: "Desktop App", count: desktopSessionsCount },
-                { id: "BROWSER", label: "Web Browser", count: browserSessionsCount },
+                {
+                  id: "DESKTOP",
+                  label: "Desktop App",
+                  count: desktopSessionsCount,
+                },
+                {
+                  id: "BROWSER",
+                  label: "Web Browser",
+                  count: browserSessionsCount,
+                },
                 { id: "MOBILE", label: "Mobile", count: mobileSessionsCount },
               ] as const
             ).map((filter) => {
@@ -384,19 +485,29 @@ export const FleetContent = () => {
                 <button
                   key={filter.id}
                   type="button"
-                  onClick={() => dispatch(setClientTypeFilterAction(filter.id as ClientFilterType))}
+                  onClick={() =>
+                    dispatch(
+                      setClientTypeFilterAction(filter.id as ClientFilterType),
+                    )
+                  }
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     active
                       ? "bg-[var(--gy-primary)] text-[var(--gy-primary-contrast,#ffffff)] shadow-xs"
                       : "bg-[var(--gy-surface-sunken)] border border-[var(--gy-border)] text-[var(--gy-text-secondary)] hover:text-[var(--gy-text)] hover:border-[var(--gy-border-hover)]"
                   }`}
                 >
-                  <Typography variant="span" weight="medium" className="text-xs">
+                  <Typography
+                    variant="span"
+                    weight="medium"
+                    className="text-xs"
+                  >
                     {filter.label}
                   </Typography>
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      active ? "bg-white/20 text-white" : "bg-[var(--gy-border)] text-[var(--gy-text-subtle)]"
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-[var(--gy-border)] text-[var(--gy-text-subtle)]"
                     }`}
                   >
                     {filter.count}
@@ -447,7 +558,11 @@ export const FleetContent = () => {
             }
             action={
               searchQuery || clientTypeFilter !== "ALL" ? (
-                <Button variant="secondary" size="sm" onClick={() => dispatch(resetFiltersAction())}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => dispatch(resetFiltersAction())}
+                >
                   Reset Filters
                 </Button>
               ) : undefined
@@ -474,40 +589,74 @@ export const FleetContent = () => {
 
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Typography variant="h3" weight="bold" textColor="var(--gy-text)" className="text-sm">
+                    <Typography
+                      variant="h3"
+                      weight="bold"
+                      textColor="var(--gy-text)"
+                      className="text-sm"
+                    >
                       {session.fullName}
                     </Typography>
                     <Chip size="xs" variant="neutral">
                       {session.role}
                     </Chip>
                     {session.department && (
-                      <Typography variant="span" textColor="var(--gy-text-subtle)" className="text-xs">
+                      <Typography
+                        variant="span"
+                        textColor="var(--gy-text-subtle)"
+                        className="text-xs"
+                      >
                         • {session.department}
                       </Typography>
                     )}
                   </div>
 
-                  <Typography variant="p" textColor="var(--gy-text-subtle)" className="text-xs truncate">
+                  <Typography
+                    variant="p"
+                    textColor="var(--gy-text-subtle)"
+                    className="text-xs truncate"
+                  >
                     {session.email}
                   </Typography>
 
                   <div className="flex items-center gap-2 pt-1 flex-wrap">
                     <div className="flex items-center gap-1.5 rounded-lg bg-[var(--gy-surface-sunken)] px-2 py-0.5 border border-[var(--gy-border)]">
                       {getClientIcon(session.clientType)}
-                      <Typography variant="span" weight="medium" textColor="var(--gy-text)" className="font-mono text-xs">
+                      <Typography
+                        variant="span"
+                        weight="medium"
+                        textColor="var(--gy-text)"
+                        className="font-mono text-xs"
+                      >
                         {session.deviceName}
                       </Typography>
                     </div>
-                    <Typography variant="span" textColor="var(--gy-text-subtle)" className="text-xs">
+                    <Typography
+                      variant="span"
+                      textColor="var(--gy-text-subtle)"
+                      className="text-xs"
+                    >
                       •
                     </Typography>
-                    <Typography variant="span" textColor="var(--gy-text-secondary)" className="text-xs">
+                    <Typography
+                      variant="span"
+                      textColor="var(--gy-text-secondary)"
+                      className="text-xs"
+                    >
                       {session.os}
                     </Typography>
-                    <Typography variant="span" textColor="var(--gy-text-subtle)" className="text-xs">
+                    <Typography
+                      variant="span"
+                      textColor="var(--gy-text-subtle)"
+                      className="text-xs"
+                    >
                       •
                     </Typography>
-                    <Typography variant="span" textColor="var(--gy-text-subtle)" className="font-mono text-xs">
+                    <Typography
+                      variant="span"
+                      textColor="var(--gy-text-subtle)"
+                      className="font-mono text-xs"
+                    >
                       {session.ipAddress}
                     </Typography>
                   </div>
@@ -517,18 +666,35 @@ export const FleetContent = () => {
               {/* Right Column: Connection Timestamps and Revoke Button */}
               <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--gy-border)] w-full sm:w-auto">
                 <div className="text-left sm:text-right space-y-0.5 text-xs text-[var(--gy-text-subtle)]">
-                  <Typography variant="p" textColor="var(--gy-text-secondary)" className="text-xs">
+                  <Typography
+                    variant="p"
+                    textColor="var(--gy-text-secondary)"
+                    className="text-xs"
+                  >
                     Last seen:{" "}
-                    <Typography variant="span" weight="medium" textColor="var(--gy-text)" className="text-xs font-mono">
+                    <Typography
+                      variant="span"
+                      weight="medium"
+                      textColor="var(--gy-text)"
+                      className="text-xs font-mono"
+                    >
                       {new Date(session.lastSeenAt).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
                     </Typography>
                   </Typography>
-                  <Typography variant="p" textColor="var(--gy-text-subtle)" className="text-[11px]">
+                  <Typography
+                    variant="p"
+                    textColor="var(--gy-text-subtle)"
+                    className="text-[11px]"
+                  >
                     Signed in:{" "}
-                    <Typography variant="span" textColor="var(--gy-text-secondary)" className="text-[11px]">
+                    <Typography
+                      variant="span"
+                      textColor="var(--gy-text-secondary)"
+                      className="text-[11px]"
+                    >
                       {new Date(session.loginAt).toLocaleDateString([], {
                         month: "short",
                         day: "numeric",

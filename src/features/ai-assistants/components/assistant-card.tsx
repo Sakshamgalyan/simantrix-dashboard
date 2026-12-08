@@ -1,20 +1,8 @@
 "use client";
 
 import React from "react";
-import {
-  Button,
-  Card,
-  Chip,
-  Toggle,
-  Typography,
-} from "@galyan/ui";
-import {
-  Cpu,
-  Edit2,
-  Radio,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { Button, Card, Chip, Toggle, Typography } from "@galyan/ui";
+import { Cpu, Edit2, Radio, Sparkles, Trash2 } from "lucide-react";
 import type { OrgAiAssistant } from "../types/api";
 import { getArchetypeMeta } from "../common/constants";
 
@@ -63,7 +51,11 @@ export function AssistantCard({
               {meta.label}
             </Chip>
 
-            <Chip size="xs" variant="neutral" icon={<Cpu className="size-2.5" />}>
+            <Chip
+              size="xs"
+              variant="neutral"
+              icon={<Cpu className="size-2.5" />}
+            >
               {assistant.model.replace("simantrix-", "").slice(0, 16)}
             </Chip>
           </div>
@@ -94,7 +86,8 @@ export function AssistantCard({
             textColor="var(--gy-text-secondary)"
             className="text-xs line-clamp-2 leading-relaxed"
           >
-            {assistant.description || "Autonomous AI bot configured for your workplace."}
+            {assistant.description ||
+              "Autonomous AI bot configured for your workplace."}
           </Typography>
         </div>
 
@@ -114,12 +107,20 @@ export function AssistantCard({
         {/* Status Callouts */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {assistant.autoJoinMeetings && (
-            <Chip size="xs" variant="primary" icon={<Radio className="size-2.5" />}>
+            <Chip
+              size="xs"
+              variant="primary"
+              icon={<Radio className="size-2.5" />}
+            >
               Auto-joins meetings
             </Chip>
           )}
           {assistant.assignedRoomIds && assistant.assignedRoomIds.length > 0 ? (
-            <Chip size="xs" variant="success" icon={<Sparkles className="size-2.5" />}>
+            <Chip
+              size="xs"
+              variant="success"
+              icon={<Sparkles className="size-2.5" />}
+            >
               Stationed in {assistant.assignedRoomIds.length}{" "}
               {assistant.assignedRoomIds.length === 1 ? "room" : "rooms"}
             </Chip>
@@ -144,7 +145,7 @@ export function AssistantCard({
             textColor="var(--gy-text-subtle)"
             className="text-xs"
           >
-            {assistant.isEnabled ? "Active in Preview" : "Disabled"}
+            {assistant.isEnabled ? "Active" : "Disabled"}
           </Typography>
         </div>
 

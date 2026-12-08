@@ -3,7 +3,7 @@
 import React from "react";
 import { NotificationsPage } from "@/features/notifications/page";
 
-export const AdminNotificationsRoutePage: React.FC = () => {
+const AdminNotificationsRoutePage: React.FC = () => {
   return <NotificationsPage />;
 };
 

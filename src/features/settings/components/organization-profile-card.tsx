@@ -50,11 +50,21 @@ export const OrganizationProfileCard = ({
             <Building2 className="size-4.5" />
           </div>
           <div>
-            <Typography variant="h3" weight="bold" textColor="var(--gy-text)" className="text-base sm:text-lg">
+            <Typography
+              variant="h3"
+              weight="bold"
+              textColor="var(--gy-text)"
+              className="text-base sm:text-lg"
+            >
               Organization profile
             </Typography>
-            <Typography variant="p" textColor="var(--gy-text-secondary)" className="text-xs sm:text-sm mt-0.5">
-              Official company naming, contact emails, and regional operational attributes.
+            <Typography
+              variant="p"
+              textColor="var(--gy-text-secondary)"
+              className="text-xs sm:text-sm mt-0.5"
+            >
+              Official company naming, contact emails, and regional operational
+              attributes.
             </Typography>
           </div>
         </div>
@@ -93,9 +103,12 @@ export const OrganizationProfileCard = ({
             <Dropdown
               label="Company size"
               size="sm"
-              options={withCurrent(COMPANY_SIZE_OPTIONS, profileForm.companySize)}
+              options={withCurrent(
+                COMPANY_SIZE_OPTIONS,
+                profileForm.companySize,
+              )}
               value={profileForm.companySize}
-              disabled
+              disabled={!canEdit}
               onChange={(val) => onChange("companySize", String(val))}
             />
             <Input
@@ -113,7 +126,7 @@ export const OrganizationProfileCard = ({
               type="email"
               size="sm"
               value={profileForm.businessEmail}
-              disabled
+              disabled={!canEdit}
               onChange={(e) => onChange("businessEmail", e.target.value)}
               placeholder="contact@acme.com"
               fullWidth

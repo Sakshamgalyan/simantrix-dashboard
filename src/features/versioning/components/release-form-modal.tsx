@@ -13,7 +13,6 @@ import {
   Skeleton,
   Textarea,
   Toggle,
-  Typography,
 } from "@galyan/ui";
 import { Laptop, Rocket } from "lucide-react";
 import { GLASS_ROW } from "@/components/layout/common/glass";
@@ -234,7 +233,6 @@ export const ReleaseFormModal = () => {
   const dialog = state.dialog;
   const open = dialog?.kind === "create" || dialog?.kind === "edit";
   const release = dialog?.kind === "edit" ? dialog.release : null;
-  const defaultApp = "DESKTOP";
   const shipped = release !== null && release.status !== "DRAFT";
 
   const detail = useGetReleaseQuery(release?.id ?? skipToken);

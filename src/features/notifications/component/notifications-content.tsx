@@ -2,7 +2,7 @@
 
 import React, { lazy, Suspense, useMemo } from "react";
 import { Card, EmptyState, Typography } from "@galyan/ui";
-import { Bell, Sparkles } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useNotifications } from "@/features/notifications/context";
 import { NotificationHeader } from "@/features/notifications/component/notification-header";
 import { NotificationStats } from "@/features/notifications/component/notification-stats";
@@ -15,7 +15,8 @@ const CreateNotificationDialog = lazy(
 
 export const NotificationsContent: React.FC = () => {
   const { state, markAsRead, deleteNotification } = useNotifications();
-  const { search, activeCategory, notifications, isLoading, isCreateOpen } = state;
+  const { search, activeCategory, notifications, isLoading, isCreateOpen } =
+    state;
 
   const filteredNotifications = useMemo(() => {
     return notifications.filter((item) => {
@@ -47,7 +48,10 @@ export const NotificationsContent: React.FC = () => {
         <Card variant="glass" radius="xl" padding="lg">
           <div className="flex flex-col items-center justify-center py-12 text-center space-y-3">
             <div className="size-8 rounded-full border-2 border-[var(--gy-primary)] border-t-transparent animate-spin" />
-            <Typography variant="small" className="text-xs text-[var(--gy-text-secondary)]">
+            <Typography
+              variant="small"
+              className="text-xs text-[var(--gy-text-secondary)]"
+            >
               Connecting to real-time notification service...
             </Typography>
           </div>

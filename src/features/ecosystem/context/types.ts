@@ -1,5 +1,9 @@
 import type { Dispatch } from "react";
-import type { EcosystemService, ServiceFilter } from "../types";
+import type {
+  EcosystemService,
+  InfraHubTab,
+  ServiceFilter,
+} from "@/features/ecosystem/types";
 
 export interface PingResult {
   latencyMs: number;
@@ -8,6 +12,7 @@ export interface PingResult {
 }
 
 export interface EcosystemState {
+  activeTab: InfraHubTab;
   searchQuery: string;
   statusFilter: ServiceFilter;
   selectedService: EcosystemService | null;
@@ -20,6 +25,7 @@ export interface EcosystemState {
 }
 
 export type EcosystemAction =
+  | { type: "SET_ACTIVE_TAB"; payload: InfraHubTab }
   | { type: "SET_SEARCH_QUERY"; payload: string }
   | { type: "SET_STATUS_FILTER"; payload: ServiceFilter }
   | { type: "OPEN_DETAIL_MODAL"; payload: EcosystemService }
@@ -27,7 +33,10 @@ export type EcosystemAction =
   | { type: "TOGGLE_AUTO_REFRESH" }
   | { type: "SET_AUTO_REFRESH_INTERVAL"; payload: number }
   | { type: "SET_IS_PINGING"; payload: boolean }
-  | { type: "SET_PING_RESULT"; payload: { serviceId: string; result: PingResult } }
+  | {
+      type: "SET_PING_RESULT";
+      payload: { serviceId: string; result: PingResult };
+    }
   | { type: "RECORD_MANUAL_REFRESH" };
 
 export interface EcosystemContextValue {

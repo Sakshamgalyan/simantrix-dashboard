@@ -6,14 +6,14 @@ export interface ShortcutItem {
 
 export const ANALYTICS_SHORTCUTS: ShortcutItem[] = [
   {
-    title: "Feature Catalog",
-    description: "Enable AI agents, data automation, and webhooks",
-    href: "/organization/features",
+    title: "Projects & Sprints",
+    description: "Inspect epics, sprint velocity, and Kanban delivery health",
+    href: "/organization/projects",
   },
   {
-    title: "Security & 2FA",
-    description: "Manage mandatory two-factor and active sessions",
-    href: "/organization/security",
+    title: "Spaces & Zones",
+    description: "Manage virtual rooms, spatial wings, and 3D campus layouts",
+    href: "/organization/spaces",
   },
   {
     title: "Audit Trail",

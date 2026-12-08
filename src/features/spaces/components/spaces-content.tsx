@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
 import {
   AnimatedNumber,
   Banner,
@@ -18,7 +19,8 @@ import {
   Boxes,
   Building2,
   Headphones,
-  Lock,
+  LayoutGrid,
+  Map as MapIcon,
   Plus,
   RotateCcw,
   RotateCw,
@@ -32,8 +34,9 @@ import {
 import { useAuth } from "@/features/auth";
 import { queryErrorMessage } from "@/store";
 import { useDebounce } from "@/hooks/use-debounce";
+import { PageHero } from "@/components/layout/common/hero";
 import { DeleteModal } from "@/components/common/delete-modal";
-import { useSpaces } from "../context";
+import { useSpaces } from "@/features/spaces/context";
 import {
   closeDeleteModalAction,
   openConfigModalAction,
@@ -44,20 +47,38 @@ import {
   setActionErrorAction,
   setSearchQueryAction,
   setTypeFilterAction,
-} from "../context/action";
+  setViewModeAction,
+} from "@/features/spaces/context/action";
 import {
   useDeleteOrgRoomMutation,
   useGetOrgOfficeQuery,
   useGetOrgRoomsQuery,
-} from "../context/api";
-import { FILTER_OPTIONS, OFFICE_THEMES, ROOM_TYPE_META } from "../common/constants";
-import { SpaceCard } from "./space-card";
-import { SpaceModal } from "./space-modal";
-import { OfficeConfigModal } from "./office-config-modal";
+} from "@/features/spaces/context/api";
+import {
+  FILTER_OPTIONS,
+  OFFICE_THEMES,
+  ROOM_TYPE_META,
+} from "@/features/spaces/common/constants";
+import { SpaceCard } from "@/features/spaces/components/space-card";
+import { SpaceModal } from "@/features/spaces/components/space-modal";
+import { OfficeConfigModal } from "@/features/spaces/components/office-config-modal";
+import { ZonesWorldPanel } from "@/features/spaces/components/zones-world-panel";
 
-const ICON_TILE = "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
+const SpaceFloorPreview = dynamic(
+  () =>
+    import("@/features/spaces/components/space-floor-preview").then(
+      (m) => m.SpaceFloorPreview,
+    ),
+  {
+    loading: () => <Skeleton className="h-[440px] w-full rounded-2xl" />,
+    ssr: false,
+  },
+);
 
-export function SpacesContent() {
+const ICON_TILE =
+  "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
+
+export const SpacesContent: React.FC = () => {
   const { isOwner, isAdmin, user } = useAuth();
   const canEdit = isOwner || isAdmin || user?.platformRole === "SUPERADMIN";
   const { toast } = useToast();
@@ -69,14 +90,19 @@ export function SpacesContent() {
 
   const roomsQuery = useGetOrgRoomsQuery();
   const officeQuery = useGetOrgOfficeQuery();
-  const { refetch: refetchRooms, isLoading: isRoomsLoading, isFetching: isRoomsFetching } = roomsQuery;
+  const {
+    refetch: refetchRooms,
+    isLoading: isRoomsLoading,
+    isFetching: isRoomsFetching,
+  } = roomsQuery;
   const { refetch: refetchOffice, isFetching: isOfficeFetching } = officeQuery;
   const [deleteRoom, { isLoading: isDeleting }] = useDeleteOrgRoomMutation();
-  const rooms = roomsQuery.data ?? [];
+  const rooms = useMemo(() => roomsQuery.data ?? [], [roomsQuery.data]);
   const office = officeQuery.data;
   const officeConfig = office?.layoutSettings?.officeConfig || {};
   const currentTheme =
-    OFFICE_THEMES.find((t) => t.key === office?.mapAssetKey) || OFFICE_THEMES[0];
+    OFFICE_THEMES.find((t) => t.key === office?.mapAssetKey) ||
+    OFFICE_THEMES[0];
 
   const isRefreshing = isRoomsFetching || isOfficeFetching;
 
@@ -110,7 +136,10 @@ export function SpacesContent() {
 
   // Statistics calculation
   const totalSpaces = rooms.length;
-  const totalOccupants = rooms.reduce((acc, r) => acc + (r.occupantCount || 0), 0);
+  const totalOccupants = rooms.reduce(
+    (acc, r) => acc + (r.occupantCount || 0),
+    0,
+  );
   const meetingSpacesCount = rooms.filter(
     (r) => r.type === "MEETING" || r.type === "CONFERENCE",
   ).length;
@@ -151,56 +180,37 @@ export function SpacesContent() {
         />
       )}
 
-      {/* Hero Header */}
-      <Card
-        variant="elevated"
-        radius="xl"
-        padding="md"
-        className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs"
-      >
-        <div className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-center">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Chip variant="soft" size="sm">
-                Virtual workplace &amp; zones
-              </Chip>
-              <Chip variant="neutral" size="sm">
-                {totalSpaces} configured spaces
-              </Chip>
-              <Chip variant="primary" size="sm">
-                {totalOccupants} active avatars
-              </Chip>
-            </div>
-            <Typography
-              variant="h3"
-              weight="bold"
-              textColor="var(--gy-text)"
-              className="text-lg sm:text-xl xl:text-2xl tracking-tight"
-            >
-              Office Spaces &amp; Virtual Zones
-            </Typography>
-            <Typography
-              variant="p"
-              textColor="var(--gy-text-secondary)"
-              className="max-w-2xl text-xs sm:text-sm leading-relaxed"
-            >
-              Manage 3D virtual office rooms, interactive meeting zones, focus pods,
-              and live occupancy across your Simantrix workplace.
-            </Typography>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+      <PageHero
+        title="Office Spaces & Virtual Zones"
+        description="Manage 3D virtual office rooms, interactive meeting zones, focus pods, and live occupancy across your Simantrix workplace."
+        chips={
+          <>
+            <Chip variant="soft" size="sm">
+              Virtual workplace &amp; zones
+            </Chip>
+            <Chip variant="neutral" size="sm">
+              {totalSpaces} configured spaces
+            </Chip>
+            <Chip variant="primary" size="sm">
+              {totalOccupants} active avatars
+            </Chip>
+          </>
+        }
+        actions={
+          <>
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<RotateCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />}
+              leftIcon={
+                <RotateCw
+                  className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+                />
+              }
               disabled={isRefreshing}
               onClick={handleRefresh}
-              className="flex-1 sm:flex-initial"
             >
               Refresh
             </Button>
-
             {canEdit && (
               <>
                 <Button
@@ -208,7 +218,6 @@ export function SpacesContent() {
                   size="sm"
                   onClick={() => dispatch(openConfigModalAction(office))}
                   leftIcon={<Settings2 className="size-3.5" />}
-                  className="flex-1 sm:flex-initial"
                 >
                   Configure Office
                 </Button>
@@ -217,15 +226,14 @@ export function SpacesContent() {
                   size="sm"
                   onClick={() => dispatch(openCreateModalAction())}
                   leftIcon={<Plus className="size-3.5" />}
-                  className="flex-1 sm:flex-initial"
                 >
                   Create Space
                 </Button>
               </>
             )}
-          </div>
-        </div>
-      </Card>
+          </>
+        }
+      />
 
       {/* Campus Architecture & Settings Overview Strip */}
       {office && (
@@ -250,11 +258,17 @@ export function SpacesContent() {
                   >
                     {office.name}
                   </Typography>
-                  <Chip size="xs" variant="primary" icon={<Sparkles className="size-2.5" />}>
+                  <Chip
+                    size="xs"
+                    variant="primary"
+                    icon={<Sparkles className="size-2.5" />}
+                  >
                     {currentTheme?.name ?? "Corporate Tech"}
                   </Chip>
                   <Chip size="xs" variant="neutral">
-                    {officeConfig.defaultDimension === "2d" ? "2D Default" : "3D Default"}
+                    {officeConfig.defaultDimension === "2d"
+                      ? "2D Default"
+                      : "3D Default"}
                   </Chip>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -264,7 +278,11 @@ export function SpacesContent() {
                     className="text-xs"
                   >
                     Capacity:{" "}
-                    <Typography variant="span" weight="semibold" textColor="var(--gy-text)">
+                    <Typography
+                      variant="span"
+                      weight="semibold"
+                      textColor="var(--gy-text)"
+                    >
                       {office.occupantCount} / {office.maxCapacity} avatars
                     </Typography>
                   </Typography>
@@ -274,7 +292,11 @@ export function SpacesContent() {
                     className="text-xs"
                   >
                     Proximity Voice:{" "}
-                    <Typography variant="span" weight="semibold" textColor="var(--gy-text)">
+                    <Typography
+                      variant="span"
+                      weight="semibold"
+                      textColor="var(--gy-text)"
+                    >
                       {officeConfig.proximityVoiceRadius ?? 120} units
                     </Typography>
                   </Typography>
@@ -284,7 +306,11 @@ export function SpacesContent() {
                     className="text-xs"
                   >
                     Soundtrack:{" "}
-                    <Typography variant="span" weight="semibold" textColor="var(--gy-text)">
+                    <Typography
+                      variant="span"
+                      weight="semibold"
+                      textColor="var(--gy-text)"
+                    >
                       {officeConfig.ambientSound ?? "lofi_work"}
                     </Typography>
                   </Typography>
@@ -333,7 +359,11 @@ export function SpacesContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--gy-text)]">
               <AnimatedNumber value={totalSpaces} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               zones
             </Typography>
           </div>
@@ -345,7 +375,11 @@ export function SpacesContent() {
               showLabel={false}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Configured office zones
           </Typography>
         </Card>
@@ -374,7 +408,11 @@ export function SpacesContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600">
               <AnimatedNumber value={totalOccupants} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               avatars
             </Typography>
           </div>
@@ -384,12 +422,18 @@ export function SpacesContent() {
               style={{
                 width: `${Math.min(
                   100,
-                  totalOccupants > 0 ? (totalOccupants / (office?.maxCapacity || 100)) * 100 : 0,
+                  totalOccupants > 0
+                    ? (totalOccupants / (office?.maxCapacity || 100)) * 100
+                    : 0,
                 )}%`,
               }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Active avatars in rooms
           </Typography>
         </Card>
@@ -418,7 +462,11 @@ export function SpacesContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-blue-600">
               <AnimatedNumber value={meetingSpacesCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               rooms
             </Typography>
           </div>
@@ -428,12 +476,18 @@ export function SpacesContent() {
               style={{
                 width: `${Math.min(
                   100,
-                  totalSpaces > 0 ? (meetingSpacesCount / totalSpaces) * 100 : 0,
+                  totalSpaces > 0
+                    ? (meetingSpacesCount / totalSpaces) * 100
+                    : 0,
                 )}%`,
               }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Video &amp; screenshare zones
           </Typography>
         </Card>
@@ -462,7 +516,11 @@ export function SpacesContent() {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-purple-600">
               <AnimatedNumber value={privateOrFocusCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               pods
             </Typography>
           </div>
@@ -472,12 +530,18 @@ export function SpacesContent() {
               style={{
                 width: `${Math.min(
                   100,
-                  totalSpaces > 0 ? (privateOrFocusCount / totalSpaces) * 100 : 0,
+                  totalSpaces > 0
+                    ? (privateOrFocusCount / totalSpaces) * 100
+                    : 0,
                 )}%`,
               }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Restricted or quiet pods
           </Typography>
         </Card>
@@ -491,17 +555,37 @@ export function SpacesContent() {
         className="border border-[var(--gy-border)] bg-[var(--gy-surface)] shadow-xs"
       >
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="w-full sm:w-72 lg:w-80">
-            <Input
-              size="sm"
-              leftIcon={<Search className="size-3.5" />}
-              placeholder="Search spaces by name or type..."
-              value={searchQuery}
-              onChange={(e) => dispatch(setSearchQueryAction(e.target.value))}
-              clearable={Boolean(searchQuery)}
-              onClear={() => dispatch(setSearchQueryAction(""))}
-              fullWidth
-            />
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
+            <div className="w-full sm:w-72 lg:w-80">
+              <Input
+                size="sm"
+                leftIcon={<Search className="size-3.5" />}
+                placeholder="Search spaces by name or type..."
+                value={searchQuery}
+                onChange={(e) => dispatch(setSearchQueryAction(e.target.value))}
+                clearable={Boolean(searchQuery)}
+                onClear={() => dispatch(setSearchQueryAction(""))}
+                fullWidth
+              />
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                variant={state.viewMode === "grid" ? "primary" : "secondary"}
+                size="sm"
+                leftIcon={<LayoutGrid className="size-3.5" />}
+                onClick={() => dispatch(setViewModeAction("grid"))}
+              >
+                Cards
+              </Button>
+              <Button
+                variant={state.viewMode === "floor" ? "primary" : "secondary"}
+                size="sm"
+                leftIcon={<MapIcon className="size-3.5" />}
+                onClick={() => dispatch(setViewModeAction("floor"))}
+              >
+                2D Floor Map
+              </Button>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
@@ -590,6 +674,13 @@ export function SpacesContent() {
             ) : undefined
           }
         />
+      ) : state.viewMode === "floor" ? (
+        <SpaceFloorPreview
+          rooms={filteredRooms}
+          officeName={office?.name}
+          canEdit={canEdit}
+          onEdit={(r) => dispatch(openEditModalAction(r))}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {filteredRooms.map((room) => (
@@ -603,6 +694,8 @@ export function SpacesContent() {
           ))}
         </div>
       )}
+
+      <ZonesWorldPanel canEdit={canEdit} />
 
       {/* Create / Edit Modal */}
       <SpaceModal />
@@ -622,4 +715,4 @@ export function SpacesContent() {
       />
     </div>
   );
-}
+};

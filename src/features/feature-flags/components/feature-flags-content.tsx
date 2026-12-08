@@ -5,7 +5,10 @@ import dynamic from "next/dynamic";
 import { Banner, Button, Chip } from "@galyan/ui";
 import { DownloadCloud, Plus } from "lucide-react";
 import { AdminHero } from "@/components/layout/common/hero";
-import { AdminLoadError, AdminPageSkeleton } from "@/components/layout/common/states";
+import {
+  AdminLoadError,
+  AdminPageSkeleton,
+} from "@/components/layout/common/states";
 import { useFeatureFlagsContext } from "@/features/feature-flags/context";
 import { FeatureKpis } from "@/features/feature-flags/components/feature-kpis";
 import { FeatureCatalog } from "@/features/feature-flags/components/feature-catalog";
@@ -22,6 +25,14 @@ const DeleteFeatureModal = dynamic(
   () =>
     import("@/features/feature-flags/components/delete-feature-modal").then(
       (m) => m.DeleteFeatureModal,
+    ),
+  { ssr: false },
+);
+
+const FeatureOverridesModal = dynamic(
+  () =>
+    import("@/features/feature-flags/components/feature-overrides-modal").then(
+      (m) => m.FeatureOverridesModal,
     ),
   { ssr: false },
 );
@@ -106,7 +117,9 @@ export const FeatureFlagsContent = () => {
           description={`${orphans
             .slice(0, 6)
             .map((o) => `${o.featureKey} (${o.organizations})`)
-            .join(", ")}${orphans.length > 6 ? ", …" : ""}. Add ${orphans.length === 1 ? "it" : "them"} to manage ${orphans.length === 1 ? "it" : "them"} here.`}
+            .join(
+              ", ",
+            )}${orphans.length > 6 ? ", …" : ""}. Add ${orphans.length === 1 ? "it" : "them"} to manage ${orphans.length === 1 ? "it" : "them"} here.`}
         />
       )}
 
@@ -114,6 +127,7 @@ export const FeatureFlagsContent = () => {
 
       <FeatureFormModal />
       <DeleteFeatureModal />
+      <FeatureOverridesModal />
     </div>
   );
 };

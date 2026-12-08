@@ -10,7 +10,14 @@ import {
   Toggle,
   Tooltip,
 } from "@galyan/ui";
-import { DownloadCloud, Flag, Pencil, Search, Trash2 } from "lucide-react";
+import {
+  Building2,
+  DownloadCloud,
+  Flag,
+  Pencil,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { GLASS_ROW } from "@/components/layout/common/glass";
 import { GlassSection } from "@/components/layout/common/glass-section";
 import { SectionEmpty } from "@/components/layout/common/states";
@@ -44,7 +51,11 @@ const Adoption = ({ row }: { row: FeatureFlag }) => {
           {enabledEligible}/{row.eligible} orgs
         </span>
       </div>
-      <ProgressBar progress={row.adoptionPercent ?? 0} size="sm" variant="primary" />
+      <ProgressBar
+        progress={row.adoptionPercent ?? 0}
+        size="sm"
+        variant="primary"
+      />
       {row.enabledOutsidePlan > 0 && (
         <Tooltip
           content="Switched on for organizations whose plan is below the minimum tier."
@@ -61,10 +72,16 @@ const Adoption = ({ row }: { row: FeatureFlag }) => {
 };
 
 const FeatureRow = ({ row }: { row: FeatureFlag }) => {
-  const { canManage, togglingKey, toggleDefault, toggleGlobal, openEdit, openDelete } =
-    useFeatureFlagsContext();
+  const {
+    canManage,
+    togglingKey,
+    toggleDefault,
+    toggleGlobal,
+    openEdit,
+    openDelete,
+    openOverrides,
+  } = useFeatureFlagsContext();
   const busy = togglingKey !== null;
-  const IconComp = getFeatureIcon(row.featureKey, row.category);
 
   return (
     <div
@@ -74,7 +91,9 @@ const FeatureRow = ({ row }: { row: FeatureFlag }) => {
     >
       <div className="flex items-start gap-3 min-w-0">
         <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--gy-primary)]/10 text-[var(--gy-primary)] mt-0.5">
-          <IconComp className="size-4" />
+          {React.createElement(getFeatureIcon(row.featureKey, row.category), {
+            className: "size-4",
+          })}
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -146,6 +165,15 @@ const FeatureRow = ({ row }: { row: FeatureFlag }) => {
             <Button
               variant="ghost"
               size="xs"
+              aria-label={`Manage organization overrides for ${row.name}`}
+              leftIcon={<Building2 className="size-3" />}
+              onClick={() => openOverrides(row)}
+            >
+              Orgs
+            </Button>
+            <Button
+              variant="ghost"
+              size="xs"
               aria-label={`Edit ${row.name}`}
               leftIcon={<Pencil className="size-3" />}
               onClick={() => openEdit(row)}
@@ -212,8 +240,14 @@ export const FeatureCatalog = () => {
   }
 
   const categoryOptions = [
-    { value: ALL_CATEGORIES, label: `All categories · ${summary.totalFeatures}` },
-    ...summary.categories.map((c) => ({ value: c.category, label: `${c.category} · ${c.count}` })),
+    {
+      value: ALL_CATEGORIES,
+      label: `All categories · ${summary.totalFeatures}`,
+    },
+    ...summary.categories.map((c) => ({
+      value: c.category,
+      label: `${c.category} · ${c.count}`,
+    })),
   ];
 
   return (

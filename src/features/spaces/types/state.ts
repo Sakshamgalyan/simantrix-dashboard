@@ -1,6 +1,7 @@
 import type { OrgRoomItem, RoomType } from "./api";
 
 export interface SpacesState {
+  viewMode: "grid" | "floor";
   searchQuery: string;
   typeFilter: string;
   isCreateModalOpen: boolean;
@@ -29,6 +30,7 @@ export interface SpacesState {
 }
 
 export const INITIAL_SPACES_STATE: SpacesState = {
+  viewMode: "grid",
   searchQuery: "",
   typeFilter: "ALL",
   isCreateModalOpen: false,

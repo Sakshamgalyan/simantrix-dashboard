@@ -2,10 +2,7 @@
 
 import React from "react";
 import { Card, Chip, Typography } from "@galyan/ui";
-import {
-  ArrowRight,
-  Network,
-} from "lucide-react";
+import { ArrowRight, Network } from "lucide-react";
 import type { EcosystemService } from "@/features/ecosystem/types";
 import { GLASS_ROW } from "@/components/layout/common/glass";
 
@@ -23,15 +20,21 @@ export const QuickPingPanel = ({ services }: QuickPingPanelProps) => {
       source: "simantrix-frontend",
       target: "simantrix-backend",
       protocol: "REST /api/v1 + Socket.IO 4.8",
-      port: "4200 ➔ 5000",
-      status: frontend?.status === "ONLINE" && backend?.status === "HEALTHY" ? "active" : "standby",
+      port: "4200 ➔ 5001",
+      status:
+        frontend?.status === "ONLINE" && backend?.status === "HEALTHY"
+          ? "active"
+          : "standby",
     },
     {
       source: "simantrix-home",
       target: "simantrix-backend",
       protocol: "BFF Proxy + Gateway Secret",
-      port: "4000 ➔ 5000",
-      status: home?.status === "ONLINE" && backend?.status === "HEALTHY" ? "active" : "standby",
+      port: "4000 ➔ 5001",
+      status:
+        home?.status === "ONLINE" && backend?.status === "HEALTHY"
+          ? "active"
+          : "standby",
     },
     {
       source: "simantrix-app",
@@ -44,7 +47,7 @@ export const QuickPingPanel = ({ services }: QuickPingPanelProps) => {
       source: "simantrix-backend",
       target: "PostgreSQL & Mongo",
       protocol: "Prisma 7.9 ORM + Mongoose 8",
-      port: "5000 ➔ 5432 / 27017",
+      port: "5001 ➔ 5432 / 27017",
       status: backend?.status === "HEALTHY" ? "active" : "degraded",
     },
   ];
@@ -54,11 +57,18 @@ export const QuickPingPanel = ({ services }: QuickPingPanelProps) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[var(--gy-border)]/60">
         <div className="flex items-center gap-2">
           <Network className="size-4 text-[var(--gy-primary)] shrink-0" />
-          <Typography variant="p" className="font-semibold text-[var(--gy-text)] text-sm">
+          <Typography
+            variant="p"
+            className="font-semibold text-[var(--gy-text)] text-sm"
+          >
             Ecosystem Inter-Service Matrix & Communication Bus
           </Typography>
         </div>
-        <Chip variant="soft" size="sm" className="text-xs shrink-0 self-start sm:self-auto">
+        <Chip
+          variant="soft"
+          size="sm"
+          className="text-xs shrink-0 self-start sm:self-auto"
+        >
           Multi-Tenant Mesh
         </Chip>
       </div>
@@ -75,13 +85,20 @@ export const QuickPingPanel = ({ services }: QuickPingPanelProps) => {
                 <ArrowRight className="size-3 text-[var(--gy-text-subtle)] shrink-0" />
                 <span className="text-[var(--gy-primary)]">{link.target}</span>
               </div>
-              <Typography variant="small" className="text-[var(--gy-text-secondary)] text-[11px] block truncate">
+              <Typography
+                variant="small"
+                className="text-[var(--gy-text-secondary)] text-[11px] block truncate"
+              >
                 {link.protocol}
               </Typography>
             </div>
 
             <div className="flex items-center sm:flex-col sm:items-end gap-1.5 shrink-0">
-              <Chip variant="outline" size="sm" className="font-mono text-[10px]">
+              <Chip
+                variant="outline"
+                size="sm"
+                className="font-mono text-[10px]"
+              >
                 {link.port}
               </Chip>
               <Chip
@@ -98,4 +115,3 @@ export const QuickPingPanel = ({ services }: QuickPingPanelProps) => {
     </Card>
   );
 };
-

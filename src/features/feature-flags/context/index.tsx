@@ -23,7 +23,10 @@ import {
   type FeatureFlagsState,
   type FeatureFormValues,
 } from "@/features/feature-flags/types";
-import { featureFlagsReducer, initialFeatureFlagsState } from "@/features/feature-flags/context/reducer";
+import {
+  featureFlagsReducer,
+  initialFeatureFlagsState,
+} from "@/features/feature-flags/context/reducer";
 import * as actions from "@/features/feature-flags/context/action";
 import {
   useCreateFeatureMutation,
@@ -38,9 +41,9 @@ const POLLING = {
   skipPollingIfUnfocused: true,
 } as const;
 
-export const FeatureFlagsContext = createContext<FeatureFlagsContextType | undefined>(
-  undefined,
-);
+export const FeatureFlagsContext = createContext<
+  FeatureFlagsContextType | undefined
+>(undefined);
 
 export const FeatureFlagsProvider = ({
   children,
@@ -111,6 +114,10 @@ export const FeatureFlagsProvider = ({
       dispatch(actions.setDialog({ kind: "delete", feature })),
     [],
   );
+  const openOverrides = useCallback((feature: FeatureFlag) => {
+    dispatch(actions.resetOverrideForm());
+    dispatch(actions.setDialog({ kind: "overrides", feature }));
+  }, []);
   const closeDialog = useCallback(() => {
     if (!state.submitting) dispatch(actions.setDialog(null));
   }, [state.submitting]);
@@ -118,7 +125,9 @@ export const FeatureFlagsProvider = ({
   const saveFeature = useCallback(
     async (values: FeatureFormValues): Promise<boolean> => {
       const dialog = state.dialog;
-      if (!dialog || dialog.kind === "delete") return false;
+      if (!dialog || (dialog.kind !== "create" && dialog.kind !== "edit")) {
+        return false;
+      }
       const category =
         values.category === NEW_CATEGORY ? values.newCategory : values.category;
       const fields = {
@@ -135,10 +144,16 @@ export const FeatureFlagsProvider = ({
       dispatch(actions.setSubmitting(true));
       try {
         if (dialog.kind === "create") {
-          await createFeature({ featureKey: values.featureKey, ...fields }).unwrap();
+          await createFeature({
+            featureKey: values.featureKey,
+            ...fields,
+          }).unwrap();
           toast.success(`Added ${values.name} to the catalog.`);
         } else {
-          await updateFeature({ featureKey: dialog.feature.featureKey, body: fields }).unwrap();
+          await updateFeature({
+            featureKey: dialog.feature.featureKey,
+            body: fields,
+          }).unwrap();
           toast.success(`Saved ${values.name}.`);
         }
         // The mutation invalidates the cached catalog, which refetches it once
@@ -201,7 +216,9 @@ export const FeatureFlagsProvider = ({
     if (dialog?.kind !== "delete") return;
     dispatch(actions.setSubmitting(true));
     try {
-      const result = await deleteFeatureMutation(dialog.feature.featureKey).unwrap();
+      const result = await deleteFeatureMutation(
+        dialog.feature.featureKey,
+      ).unwrap();
       toast.success(
         result.removedOrganizationSettings > 0
           ? `Deleted ${result.name} and cleared it from ${result.removedOrganizationSettings} organization${result.removedOrganizationSettings === 1 ? "" : "s"}.`
@@ -287,6 +304,7 @@ export const FeatureFlagsProvider = ({
     openCreate,
     openEdit,
     openDelete,
+    openOverrides,
     closeDialog,
     refresh,
     saveFeature,
@@ -301,7 +319,7 @@ export const FeatureFlagsProvider = ({
       {children}
     </FeatureFlagsContext.Provider>
   );
-}
+};
 
 export const useFeatureFlagsContext = (): FeatureFlagsContextType => {
   const context = useContext(FeatureFlagsContext);
@@ -311,6 +329,6 @@ export const useFeatureFlagsContext = (): FeatureFlagsContextType => {
     );
   }
   return context;
-}
+};
 
 export * from "@/features/feature-flags/context/hooks";

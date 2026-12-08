@@ -1,11 +1,12 @@
 import type { OrgApiKeyRow } from "@/features/integrations/types/api";
 
-export type IntegrationsSectionTab = "all" | "keys" | "github" | "ecosystem";
+export type IntegrationsSectionTab = "all" | "keys" | "github" | "webhooks";
 
 export interface IntegrationsState {
   page: number;
   isCreateOpen: boolean;
   keyName: string;
+  selectedScopes: string[];
   creating: boolean;
   newKeySecret: string | null;
   copiedKey: boolean;
@@ -18,6 +19,8 @@ export interface IntegrationsState {
   deletingRepo: boolean;
   /** GitHub card secret reveal toggle */
   showSecret: boolean;
+  /** Plaintext GitHub secret revealed once upon regeneration */
+  rotatedGithubSecret: string | null;
   /** Webhook payload URL copy state */
   copiedWebhook: boolean;
   /** Webhook secret copy state */
@@ -28,4 +31,15 @@ export interface IntegrationsState {
   rotatingSecret: boolean;
   /** Active UI filter tab */
   activeTab: IntegrationsSectionTab;
+  /** Selected ecosystem bridge tool name for setup guide modal */
+  activeToolGuide: string | null;
+  /** Outbound webhook form & inspector state */
+  webhookName: string;
+  webhookTargetUrl: string;
+  webhookEvents: string[];
+  newWebhookSecret: string | null;
+  selectedWebhookLogsId: string | null;
+  activeConnectionProvider: string | null;
+  connectionWebhookUrl: string;
+  connectionSecretToken: string;
 }

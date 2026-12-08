@@ -13,7 +13,8 @@ interface NotificationsResponseData {
 export const mapBackendNotification = (
   dto: BackendNotificationDto,
 ): NotificationItem => {
-  const category = (dto.data?.category as NotificationItem["category"]) || "system";
+  const category =
+    (dto.data?.category as NotificationItem["category"]) || "system";
 
   return {
     id: dto.id,
@@ -51,32 +52,57 @@ export const markNotificationReadApi = async (id: string): Promise<void> => {
 };
 
 export const markAllNotificationsReadApi = async (): Promise<void> => {
-  await apiClient.post("/notifications/read-all");
+  await apiClient.patch("/notifications/read-all");
 };
 
 export const deleteNotificationApi = async (id: string): Promise<void> => {
   await apiClient.delete(`/notifications/${id}`);
 };
 
+interface BroadcastResponseDto {
+  broadcastId: string;
+  title: string;
+  body: string;
+  type: string;
+  channel: string;
+  recipientCount: number;
+  createdAt: string;
+  data?: {
+    category?: NotificationItem["category"];
+    actionLabel?: string;
+    actionUrl?: string;
+  };
+}
+
 export const createNotificationApi = async (
   dto: CreateNotificationDto,
 ): Promise<NotificationItem> => {
+  const notifType =
+    dto.type === "HOLIDAY_NOTICE" ? "HOLIDAY_NOTICE" : "ORG_ANNOUNCEMENT";
   const payload = {
     title: dto.title,
     body: dto.body,
-    type: dto.type || "admin_alert",
+    type: notifType,
     channel: "IN_APP",
-    data: {
-      category: dto.category || "system",
-      actionLabel: dto.actionLabel,
-      actionUrl: dto.actionUrl,
-    },
+    category: dto.category || "workspace",
+    ...(dto.actionLabel ? { actionLabel: dto.actionLabel } : {}),
+    ...(dto.actionUrl ? { actionUrl: dto.actionUrl } : {}),
   };
 
   const created = (await apiClient.post(
-    "/notifications",
+    "/notifications/broadcast",
     payload,
-  )) as BackendNotificationDto;
+  )) as BroadcastResponseDto;
 
-  return mapBackendNotification(created);
+  return {
+    id: created.broadcastId || `broadcast-${Date.now()}`,
+    title: created.title || dto.title,
+    description: created.body || dto.body,
+    category: created.data?.category || dto.category || "workspace",
+    type: created.type || notifType,
+    createdAt: created.createdAt || new Date().toISOString(),
+    read: true,
+    actionLabel: created.data?.actionLabel || dto.actionLabel,
+    actionUrl: created.data?.actionUrl || dto.actionUrl,
+  };
 };

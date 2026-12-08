@@ -33,5 +33,10 @@ export interface UpdateOrgProfileRequest {
 
 export type UpdateOrgSettingsRequest = Pick<
   OrgSettings,
-  "timezone" | "locale" | "defaultRole" | "allowMemberInvites" | "retentionDays"
+  | "timezone"
+  | "locale"
+  | "defaultRole"
+  | "allowMemberInvites"
+  | "retentionDays"
+  | "workingDays"
 >;

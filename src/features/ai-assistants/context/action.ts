@@ -1,12 +1,26 @@
-import type { OrgAiAssistant } from "../types/api";
-import type { AiAssistantsAction } from "../types/actions";
+import type { OrgAiAssistant } from "@/features/ai-assistants/types/api";
+import type { AiAssistantsAction } from "@/features/ai-assistants/types/actions";
+import type {
+  AiContextScope,
+  AiProviderType,
+} from "@/features/ai-assistants/types/chat";
+import type { AiWorkspaceTab } from "@/features/ai-assistants/types/state";
+
+export const setActiveTabAction = (
+  tab: AiWorkspaceTab,
+): AiAssistantsAction => ({
+  type: "SET_ACTIVE_TAB",
+  payload: tab,
+});
 
 export const setSearchQueryAction = (query: string): AiAssistantsAction => ({
   type: "SET_SEARCH_QUERY",
   payload: query,
 });
 
-export const setArchetypeFilterAction = (filter: string): AiAssistantsAction => ({
+export const setArchetypeFilterAction = (
+  filter: string,
+): AiAssistantsAction => ({
   type: "SET_ARCHETYPE_FILTER",
   payload: filter,
 });
@@ -45,9 +59,7 @@ export const closeDeleteModalAction = (): AiAssistantsAction => ({
   type: "CLOSE_DELETE_MODAL",
 });
 
-export const setTogglingIdAction = (
-  id: string | null,
-): AiAssistantsAction => ({
+export const setTogglingIdAction = (id: string | null): AiAssistantsAction => ({
   type: "SET_TOGGLING_ID",
   payload: id,
 });
@@ -76,9 +88,7 @@ export const setFormArchetypeAction = (
   payload: archetype,
 });
 
-export const setFormDescriptionAction = (
-  desc: string,
-): AiAssistantsAction => ({
+export const setFormDescriptionAction = (desc: string): AiAssistantsAction => ({
   type: "SET_FORM_DESCRIPTION",
   payload: desc,
 });
@@ -107,4 +117,51 @@ export const setFormAssignedRoomsAction = (
 ): AiAssistantsAction => ({
   type: "SET_FORM_ASSIGNED_ROOMS",
   payload: rooms,
+});
+
+export const setSelectedConversationAction = (
+  conversationId: string | null,
+): AiAssistantsAction => ({
+  type: "SET_SELECTED_CONVERSATION",
+  payload: conversationId,
+});
+
+export const setSelectedAssistantAction = (
+  assistantId: string,
+): AiAssistantsAction => ({
+  type: "SET_SELECTED_ASSISTANT",
+  payload: assistantId,
+});
+
+export const setSelectedProviderAction = (
+  provider: AiProviderType | "",
+): AiAssistantsAction => ({
+  type: "SET_SELECTED_PROVIDER",
+  payload: provider,
+});
+
+export const toggleContextScopeAction = (
+  scope: AiContextScope,
+): AiAssistantsAction => ({
+  type: "TOGGLE_CONTEXT_SCOPE",
+  payload: scope,
+});
+
+export const setDraftPromptAction = (prompt: string): AiAssistantsAction => ({
+  type: "SET_DRAFT_PROMPT",
+  payload: prompt,
+});
+
+export const setPendingUserPromptAction = (
+  prompt: string | null,
+): AiAssistantsAction => ({
+  type: "SET_PENDING_USER_PROMPT",
+  payload: prompt,
+});
+
+export const setChatErrorAction = (
+  error: string | null,
+): AiAssistantsAction => ({
+  type: "SET_CHAT_ERROR",
+  payload: error,
 });

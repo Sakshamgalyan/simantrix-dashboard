@@ -13,7 +13,6 @@ import {
 import {
   CheckCircle2,
   Lock,
-  MoreHorizontal,
   MoreVertical,
   Pencil,
   ShieldBan,

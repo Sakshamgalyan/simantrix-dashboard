@@ -3,35 +3,39 @@
 import dynamic from "next/dynamic";
 import { Button, Chip, Tabs, Typography } from "@galyan/ui";
 import { Eye, Plus, ShieldCheck } from "lucide-react";
-import { AdminLoadError, AdminPageSkeleton } from "@/components/layout/common/states";
+import {
+  AdminLoadError,
+  AdminPageSkeleton,
+} from "@/components/layout/common/states";
 import { useSettingsContext } from "@/features/admin-settings/context";
 import type { CategoryTab } from "@/features/admin-settings/types/state";
 import { CATEGORY_META } from "@/features/admin-settings/common/constants";
 import { SettingsKpis } from "@/features/admin-settings/components/settings-kpis";
+import { PlatformHealthPanel } from "@/features/admin-settings/components/platform-health-panel";
 import { SettingsCategorySection } from "@/features/admin-settings/components/settings-category-section";
 
 const AddSettingModal = dynamic(
   () =>
     import("@/features/admin-settings/components/add-setting-modal").then(
-      (m) => m.AddSettingModal
+      (m) => m.AddSettingModal,
     ),
-  { ssr: false }
+  { ssr: false },
 );
 
 const EditSettingModal = dynamic(
   () =>
     import("@/features/admin-settings/components/edit-setting-modal").then(
-      (m) => m.EditSettingModal
+      (m) => m.EditSettingModal,
     ),
-  { ssr: false }
+  { ssr: false },
 );
 
 const DeleteSettingModal = dynamic(
   () =>
     import("@/features/admin-settings/components/delete-setting-modal").then(
-      (m) => m.DeleteSettingModal
+      (m) => m.DeleteSettingModal,
     ),
-  { ssr: false }
+  { ssr: false },
 );
 
 /** Configuration tab: KPIs, category tabs, one section per category, dialogs (superadmins only). */
@@ -67,12 +71,19 @@ export const SettingsContent = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Typography variant="span" className="text-xs text-[var(--gy-text-secondary)]">
+        <Typography
+          variant="span"
+          className="text-xs text-[var(--gy-text-secondary)]"
+        >
           {total} configuration {total === 1 ? "key" : "keys"} registered
         </Typography>
         <div className="flex flex-wrap items-center gap-2">
           {canEdit ? (
-            <Chip size="sm" variant="success" icon={<ShieldCheck className="size-3" />}>
+            <Chip
+              size="sm"
+              variant="success"
+              icon={<ShieldCheck className="size-3" />}
+            >
               <span className="whitespace-nowrap">Superadmin · can edit</span>
             </Chip>
           ) : (
@@ -81,7 +92,12 @@ export const SettingsContent = () => {
             </Chip>
           )}
           {canEdit && (
-            <Button variant="primary" size="sm" leftIcon={<Plus className="size-3.5" />} onClick={openAdd}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus className="size-3.5" />}
+              onClick={openAdd}
+            >
               Add setting
             </Button>
           )}
@@ -89,6 +105,8 @@ export const SettingsContent = () => {
       </div>
 
       <SettingsKpis summary={data.summary} />
+
+      <PlatformHealthPanel />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="w-full overflow-x-auto pb-1 sm:w-auto sm:pb-0">

@@ -7,9 +7,11 @@ import { useAuth } from "@/features/auth";
 import { queryErrorMessage } from "@/store";
 import type { Organization } from "@/types/dashboard";
 import {
+  useDeleteCurrentOrgMutation,
   useGetOrgSettingsQuery,
   useUpdateOrgProfileMutation,
   useUpdateOrgSettingsMutation,
+  useUpdateOrgStatusMutation,
 } from "@/features/settings/context/api";
 import { useSettings } from "@/features/settings/context";
 import {
@@ -62,6 +64,8 @@ export const SettingsContent = () => {
   const settingsQuery = useGetOrgSettingsQuery();
   const [updateOrgProfile] = useUpdateOrgProfileMutation();
   const [updateOrgSettings] = useUpdateOrgSettingsMutation();
+  const [updateOrgStatus] = useUpdateOrgStatusMutation();
+  const [deleteCurrentOrg] = useDeleteCurrentOrgMutation();
   const loading = settingsQuery.isLoading;
 
   // Sync server data into state
@@ -122,30 +126,69 @@ export const SettingsContent = () => {
         defaultRole: settingsForm.defaultRole,
         allowMemberInvites: settingsForm.allowMemberInvites,
         retentionDays: Number(settingsForm.retentionDays),
+        workingDays: settingsForm.workingDays ?? [1, 2, 3, 4, 5],
       }).unwrap();
       toast.success("Workspace general configuration saved.");
     } catch (err) {
-      const msg = queryErrorMessage(err, "Failed to update workspace settings.");
+      const msg = queryErrorMessage(
+        err,
+        "Failed to update workspace settings.",
+      );
       dispatch(setError(msg));
     } finally {
       dispatch(setSavingSettings(false));
     }
   };
 
-  const handleDeactivate = async () => {
+  const handleToggleSuspend = async () => {
     if (!isOwner) return;
     if (confirmName !== profileForm.name) {
-      dispatch(setError("Organization name does not match confirmation value."));
+      dispatch(
+        setError("Organization name does not match confirmation value."),
+      );
+      return;
+    }
+
+    const nextStatus =
+      organization?.status === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+    dispatch(setDeactivating(true));
+    try {
+      await updateOrgStatus({ status: nextStatus }).unwrap();
+      await refreshSession();
+      dispatch(setConfirmName(""));
+      toast.success(
+        nextStatus === "SUSPENDED"
+          ? "Organization suspended."
+          : "Organization reactivated.",
+      );
+    } catch (err) {
+      const msg = queryErrorMessage(
+        err,
+        "Failed to update organization status.",
+      );
+      dispatch(setError(msg));
+    } finally {
+      dispatch(setDeactivating(false));
+    }
+  };
+
+  const handleDeletePermanent = async () => {
+    if (!isOwner) return;
+    if (confirmName !== profileForm.name) {
+      dispatch(
+        setError("Organization name does not match confirmation value."),
+      );
       return;
     }
 
     dispatch(setDeactivating(true));
     try {
-      await updateOrgProfile({ status: "SUSPENDED" }).unwrap();
+      await deleteCurrentOrg().unwrap();
       await refreshSession();
-      toast.success("Organization has been deactivated.");
+      dispatch(setConfirmName(""));
+      toast.success("Organization deleted successfully.");
     } catch (err) {
-      const msg = queryErrorMessage(err, "Failed to deactivate organization.");
+      const msg = queryErrorMessage(err, "Failed to delete organization.");
       dispatch(setError(msg));
     } finally {
       dispatch(setDeactivating(false));
@@ -164,16 +207,28 @@ export const SettingsContent = () => {
         <div className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Chip variant="soft" size="sm" icon={<Sliders className="size-3" />}>
+              <Chip
+                variant="soft"
+                size="sm"
+                icon={<Sliders className="size-3" />}
+              >
                 Tenant Settings
               </Chip>
               {organization?.name && (
-                <Chip variant="outline" size="sm" icon={<Building2 className="size-3" />}>
+                <Chip
+                  variant="outline"
+                  size="sm"
+                  icon={<Building2 className="size-3" />}
+                >
                   {organization.name}
                 </Chip>
               )}
               {profileForm.industry && (
-                <Chip variant="neutral" size="sm" icon={<ShieldCheck className="size-3" />}>
+                <Chip
+                  variant="neutral"
+                  size="sm"
+                  icon={<ShieldCheck className="size-3" />}
+                >
                   {profileForm.industry}
                 </Chip>
               )}
@@ -200,7 +255,9 @@ export const SettingsContent = () => {
               textColor="var(--gy-text-secondary)"
               className="max-w-2xl text-xs sm:text-sm leading-relaxed"
             >
-              Configure core tenant profile information, legal and contact entity addresses, default workspace behavior, retention policies, and security parameters.
+              Configure core tenant profile information, legal and contact
+              entity addresses, default workspace behavior, retention policies,
+              and security parameters.
             </Typography>
           </div>
 
@@ -208,7 +265,11 @@ export const SettingsContent = () => {
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<RotateCw className={`size-3.5 ${settingsQuery.isFetching ? "animate-spin" : ""}`} />}
+              leftIcon={
+                <RotateCw
+                  className={`size-3.5 ${settingsQuery.isFetching ? "animate-spin" : ""}`}
+                />
+              }
               disabled={settingsQuery.isFetching}
               onClick={() => void settingsQuery.refetch()}
               className="w-full sm:w-auto"
@@ -255,10 +316,12 @@ export const SettingsContent = () => {
       {isOwner && (
         <DangerZoneCard
           organizationName={profileForm.name}
+          organizationStatus={organization?.status}
           confirmName={confirmName}
           deactivating={deactivating}
           onConfirmNameChange={(val) => dispatch(setConfirmName(val))}
-          onDeactivate={handleDeactivate}
+          onToggleSuspend={() => void handleToggleSuspend()}
+          onDeletePermanent={() => void handleDeletePermanent()}
         />
       )}
     </div>

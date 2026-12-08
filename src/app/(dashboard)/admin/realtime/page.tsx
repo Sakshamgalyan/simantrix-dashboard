@@ -1,10 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import RealtimeMonitorPage from "@/features/realtime-monitor/page";
-
-const AdminRealtimePage = () => {
-  return <RealtimeMonitorPage />;
+const AdminRealtimeRedirectPage = () => {
+  redirect("/admin/ecosystem?tab=realtime");
 };
 
-export default AdminRealtimePage;
-
+export default AdminRealtimeRedirectPage;

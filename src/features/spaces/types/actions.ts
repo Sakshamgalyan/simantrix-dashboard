@@ -1,6 +1,7 @@
 import type { OrgRoomItem, RoomType, OrgOfficeConfig } from "./api";
 
 export type SpacesAction =
+  | { type: "SET_VIEW_MODE"; payload: "grid" | "floor" }
   | { type: "SET_SEARCH_QUERY"; payload: string }
   | { type: "SET_TYPE_FILTER"; payload: string }
   | { type: "RESET_FILTERS" }

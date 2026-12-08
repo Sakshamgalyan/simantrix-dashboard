@@ -49,7 +49,8 @@ import {
 import { FeatureCard } from "@/features/features/components/feature-card";
 import type { FeatureStatusFilter } from "@/features/features/types/state";
 
-const ICON_TILE = "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
+const ICON_TILE =
+  "grid size-8 sm:size-9 place-items-center rounded-xl shrink-0";
 
 export const FeaturesContent = () => {
   const { organization, isOwner, isAdmin, user } = useAuth();
@@ -57,15 +58,23 @@ export const FeaturesContent = () => {
   const { toast } = useToast();
 
   const { state, dispatch } = useFeatures();
-  const { togglingKey, actionError, searchQuery, categoryFilter, statusFilter } =
-    state;
+  const {
+    togglingKey,
+    actionError,
+    searchQuery,
+    categoryFilter,
+    statusFilter,
+  } = state;
 
   const debouncedSearch = useDebounce(searchQuery, 250);
 
   const featuresQuery = useGetOrgFeaturesQuery();
   const { refetch, isLoading, isFetching } = featuresQuery;
   const [toggleFeature] = useToggleOrgFeatureMutation();
-  const features = featuresQuery.data ?? [];
+  const features = useMemo(
+    () => featuresQuery.data ?? [],
+    [featuresQuery.data],
+  );
 
   const loadError = featuresQuery.error
     ? queryErrorMessage(featuresQuery.error, "Failed to load features.")
@@ -99,8 +108,10 @@ export const FeaturesContent = () => {
   const activeCount = features.filter((f) => f.isAllowed && f.isEnabled).length;
   const allowedCount = features.filter((f) => f.isAllowed).length;
   const lockedCount = features.filter((f) => !f.isAllowed).length;
-  const activePercent = totalFeatures > 0 ? Math.round((activeCount / totalFeatures) * 100) : 0;
-  const allowedPercent = totalFeatures > 0 ? Math.round((allowedCount / totalFeatures) * 100) : 0;
+  const activePercent =
+    totalFeatures > 0 ? Math.round((activeCount / totalFeatures) * 100) : 0;
+  const allowedPercent =
+    totalFeatures > 0 ? Math.round((allowedCount / totalFeatures) * 100) : 0;
 
   const planTierName =
     organization?.planTier || (user?.organization?.planTier ?? "FREE");
@@ -113,8 +124,12 @@ export const FeaturesContent = () => {
         const q = debouncedSearch.toLowerCase().trim();
         const matchesName = (feature.name || "").toLowerCase().includes(q);
         const matchesKey = feature.key.toLowerCase().includes(q);
-        const matchesDesc = (feature.description || "").toLowerCase().includes(q);
-        const matchesCategory = (feature.category || "").toLowerCase().includes(q);
+        const matchesDesc = (feature.description || "")
+          .toLowerCase()
+          .includes(q);
+        const matchesCategory = (feature.category || "")
+          .toLowerCase()
+          .includes(q);
         if (!matchesName && !matchesKey && !matchesDesc && !matchesCategory) {
           return false;
         }
@@ -156,7 +171,9 @@ export const FeaturesContent = () => {
   }, [features]);
 
   const hasActiveFilters =
-    Boolean(searchQuery.trim()) || categoryFilter !== "ALL" || statusFilter !== "ALL";
+    Boolean(searchQuery.trim()) ||
+    categoryFilter !== "ALL" ||
+    statusFilter !== "ALL";
 
   return (
     <div className="space-y-6">
@@ -169,7 +186,11 @@ export const FeaturesContent = () => {
           title="Feature operation error"
           description={error}
           button={
-            <Button variant="danger-soft" size="xs" onClick={() => void refetch()}>
+            <Button
+              variant="danger-soft"
+              size="xs"
+              onClick={() => void refetch()}
+            >
               Retry
             </Button>
           }
@@ -209,8 +230,9 @@ export const FeaturesContent = () => {
               textColor="var(--gy-text-secondary)"
               className="max-w-2xl text-xs sm:text-sm leading-relaxed"
             >
-              Configure live digital workplace capabilities, virtual office tools, and enterprise
-              integrations scoped to your organization subscription.
+              Configure live digital workplace capabilities, virtual office
+              tools, and enterprise integrations scoped to your organization
+              subscription.
             </Typography>
           </div>
 
@@ -218,7 +240,11 @@ export const FeaturesContent = () => {
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<RotateCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />}
+              leftIcon={
+                <RotateCw
+                  className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+                />
+              }
               disabled={isFetching}
               onClick={() => void refetch()}
               className="flex-1 sm:flex-initial"
@@ -229,7 +255,7 @@ export const FeaturesContent = () => {
             <Button
               variant="primary"
               size="sm"
-              href="/organization/subscription"
+              href="/organization/billing?tab=plans"
               as={Link}
               rightIcon={<ArrowRight className="size-3.5" />}
               className="flex-1 sm:flex-initial"
@@ -271,7 +297,11 @@ export const FeaturesContent = () => {
             >
               {planTierName}
             </Typography>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               tier
             </Typography>
           </div>
@@ -283,7 +313,11 @@ export const FeaturesContent = () => {
               showLabel={false}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Subscription entitlement
           </Typography>
         </Card>
@@ -312,7 +346,11 @@ export const FeaturesContent = () => {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600">
               <AnimatedNumber value={activeCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               / {totalFeatures} total
             </Typography>
           </div>
@@ -324,7 +362,11 @@ export const FeaturesContent = () => {
               showLabel={false}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             {activePercent}% running in workplace
           </Typography>
         </Card>
@@ -353,7 +395,11 @@ export const FeaturesContent = () => {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-blue-600">
               <AnimatedNumber value={allowedCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               / {totalFeatures} features
             </Typography>
           </div>
@@ -365,7 +411,11 @@ export const FeaturesContent = () => {
               showLabel={false}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Unlocked by current plan
           </Typography>
         </Card>
@@ -394,7 +444,11 @@ export const FeaturesContent = () => {
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-purple-600">
               <AnimatedNumber value={lockedCount} />
             </div>
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
               locked
             </Typography>
           </div>
@@ -409,7 +463,11 @@ export const FeaturesContent = () => {
               }}
             />
           </div>
-          <Typography variant="small" textColor="var(--gy-text-subtle)" className="mt-2 text-xs block">
+          <Typography
+            variant="small"
+            textColor="var(--gy-text-subtle)"
+            className="mt-2 text-xs block"
+          >
             Requires tier upgrade
           </Typography>
         </Card>
@@ -465,7 +523,9 @@ export const FeaturesContent = () => {
                   variant={isSelected ? "primary" : "neutral"}
                   icon={icon}
                   onClick={() =>
-                    dispatch(setStatusFilterAction(opt.value as FeatureStatusFilter))
+                    dispatch(
+                      setStatusFilterAction(opt.value as FeatureStatusFilter),
+                    )
                   }
                   className="shrink-0"
                 >
@@ -504,7 +564,7 @@ export const FeaturesContent = () => {
               const count =
                 cat.value === "ALL"
                   ? totalFeatures
-                  : categoryCounts.get(cat.value) ?? 0;
+                  : (categoryCounts.get(cat.value) ?? 0);
 
               if (cat.value !== "ALL" && count === 0) {
                 return null;

@@ -52,9 +52,12 @@ export const FeatureCard = ({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="grid size-9 place-items-center rounded-xl bg-[var(--gy-primary)]/10 text-[var(--gy-primary)] transition-transform duration-200 group-hover:scale-105 shrink-0">
-              {React.createElement(getFeatureIcon(feature.key, feature.category), {
-                className: "size-4.5",
-              })}
+              {React.createElement(
+                getFeatureIcon(feature.key, feature.category),
+                {
+                  className: "size-4.5",
+                },
+              )}
             </div>
             {feature.category && (
               <Chip size="xs" variant="neutral">
@@ -63,14 +66,32 @@ export const FeatureCard = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {!isAllowed ? (
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {feature.isGloballyEnabled === false ? (
+              <Chip
+                size="xs"
+                variant="danger"
+                icon={<Lock className="size-2.5" />}
+              >
+                Disabled Globally
+              </Chip>
+            ) : feature.isBlockedByPlatform ? (
+              <Chip
+                size="xs"
+                variant="danger"
+                icon={<Lock className="size-2.5" />}
+              >
+                Restricted
+              </Chip>
+            ) : !isAllowed ? (
               <Chip
                 size="xs"
                 variant="warning"
                 icon={<Lock className="size-2.5" />}
               >
-                {minTierName} Plan
+                {feature.addonPriceMonthly
+                  ? `Add-on ₹${feature.addonPriceMonthly}/mo`
+                  : `${minTierName} Plan`}
               </Chip>
             ) : isEnabled ? (
               <Chip
@@ -80,7 +101,11 @@ export const FeatureCard = ({
                   <span className="inline-block size-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 }
               >
-                Active
+                {feature.hasActiveAddon
+                  ? "Add-on Active"
+                  : feature.overrideStatus === "GRANTED"
+                    ? "Platform Grant"
+                    : "Active"}
               </Chip>
             ) : (
               <Chip
@@ -125,23 +150,41 @@ export const FeatureCard = ({
         </div>
       </div>
 
-      {/* Card Footer: Toggle or Upgrade action */}
+      {/* Card Footer: Toggle or Upgrade / Add-on action */}
       <div className="mt-3.5 border-t border-[var(--gy-border)] pt-2.5">
-        {isAllowed ? (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
+        {feature.isGloballyEnabled === false || feature.isBlockedByPlatform ? (
+          <div className="flex items-center justify-between gap-2">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs"
+            >
+              {feature.isGloballyEnabled === false
+                ? "Temporarily offline platform-wide"
+                : "Restricted by platform administrator"}
+            </Typography>
+          </div>
+        ) : isAllowed ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
               <span
-                className={`size-2 rounded-full transition-colors ${
+                className={`size-2 rounded-full transition-colors shrink-0 ${
                   isEnabled ? "bg-emerald-500" : "bg-neutral-400"
                 }`}
               />
               <Typography
                 variant="small"
                 weight="medium"
-                textColor={isEnabled ? "var(--gy-text)" : "var(--gy-text-secondary)"}
-                className="text-xs"
+                textColor={
+                  isEnabled ? "var(--gy-text)" : "var(--gy-text-secondary)"
+                }
+                className="text-xs truncate"
               >
                 {isEnabled ? "Enabled in workspace" : "Disabled"}
+                {feature.customLimit !== null &&
+                feature.customLimit !== undefined
+                  ? ` (Limit: ${feature.customLimit})`
+                  : ""}
               </Typography>
             </div>
             <Toggle
@@ -152,19 +195,37 @@ export const FeatureCard = ({
             />
           </div>
         ) : (
-          <div className="flex items-center justify-between">
-            <Typography variant="small" textColor="var(--gy-text-subtle)" className="text-xs">
-              Requires plan upgrade
-            </Typography>
-            <Button
-              variant="link"
-              size="xs"
-              href="/organization/subscription"
-              as={Link}
-              rightIcon={<ArrowRight className="size-3" />}
+          <div className="flex items-center justify-between gap-2">
+            <Typography
+              variant="small"
+              textColor="var(--gy-text-subtle)"
+              className="text-xs truncate"
             >
-              Upgrade
-            </Button>
+              {feature.addonPriceMonthly && feature.addonPriceMonthly > 0
+                ? `₹${feature.addonPriceMonthly}/mo or ${minTierName}+`
+                : `Requires ${minTierName} plan`}
+            </Typography>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {feature.addonPriceMonthly && feature.addonPriceMonthly > 0 && (
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  href={`/organization/billing?tab=plans&addon=${encodeURIComponent(feature.key)}`}
+                  as={Link}
+                >
+                  Subscribe Add-on
+                </Button>
+              )}
+              <Button
+                variant="link"
+                size="xs"
+                href="/organization/billing?tab=plans"
+                as={Link}
+                rightIcon={<ArrowRight className="size-3" />}
+              >
+                Upgrade
+              </Button>
+            </div>
           </div>
         )}
       </div>
